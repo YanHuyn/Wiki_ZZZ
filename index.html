@@ -1,0 +1,3547 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kho Lưu Trữ Hồ Sơ & Nhân Vật - Wiki Tối Giản</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            obsidian: {
+              950: '#0a0a0b',
+              900: '#111114',
+              850: '#16161a',
+              800: '#1c1c21',
+              750: '#24242a',
+              700: '#2e2e36',
+              600: '#3f3f48',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0a0a0b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #2e2e36;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #52525b;
+    }
+
+    .drag-over-box {
+      outline: 2px dashed #e4e4e7 !important;
+      outline-offset: 4px;
+      background-color: rgba(255, 255, 255, 0.04) !important;
+      transform: scale(1.008);
+    }
+
+    .drag-over-item {
+      outline: 2px dashed #a1a1aa !important;
+      outline-offset: 2px;
+      background-color: rgba(255, 255, 255, 0.06) !important;
+    }
+
+    .dragging-opacity {
+      opacity: 0.4;
+    }
+
+    .alignment-grid-bg {
+      background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    .wiki-link {
+      color: #f4f4f6;
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-color: #71717a;
+      text-decoration-style: solid;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .wiki-link:hover {
+      color: #ffffff;
+      text-decoration-color: #ffffff;
+      background-color: rgba(255, 255, 255, 0.08);
+      border-radius: 3px;
+    }
+
+    .wiki-link-missing {
+      color: #fda4af;
+      font-weight: 500;
+      text-decoration: underline;
+      text-decoration-color: #9f1239;
+      text-decoration-style: dashed;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .wiki-link-missing:hover {
+      color: #ffe4e6;
+      text-decoration-color: #fda4af;
+    }
+
+    .wiki-auto-link {
+      color: #4ade80;
+      font-weight: 600;
+      text-decoration: underline;
+      text-decoration-color: rgba(74, 222, 128, 0.5);
+      text-decoration-style: solid;
+      text-underline-offset: 3px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .wiki-auto-link:hover {
+      color: #86efac;
+      text-decoration-color: #86efac;
+      background-color: rgba(74, 222, 128, 0.12);
+      border-radius: 3px;
+    }
+
+    .wiki-spoiler {
+      filter: blur(5px);
+      background-color: rgba(255, 255, 255, 0.08);
+      border-radius: 4px;
+      padding: 0 5px;
+      cursor: pointer;
+      user-select: none;
+      transition: filter 0.25s ease, background-color 0.25s ease;
+    }
+    .wiki-spoiler:hover {
+      filter: blur(2.5px);
+    }
+    .wiki-spoiler.revealed {
+      filter: none;
+      background-color: rgba(255, 255, 255, 0.04);
+      user-select: text;
+    }
+
+    .wiki-paren-shrink {
+      font-size: 0.78em;
+      opacity: 0.78;
+      font-weight: 500;
+    }
+
+    .infobox-drag-over {
+      outline: 2px dashed #a1a1aa !important;
+      background-color: rgba(255, 255, 255, 0.05) !important;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-[#0a0a0b] text-[#f4f4f6] min-h-screen flex flex-col antialiased selection:bg-zinc-200 selection:text-zinc-950">
+
+  <!-- TOP NAVIGATION BAR -->
+  <header class="sticky top-0 z-40 bg-[#111114]/95 backdrop-blur-md border-b border-[#26262c]">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <button type="button" onclick="navigateHome()" class="flex items-center gap-3 text-left group focus:outline-none">
+          <div id="nav-logo-badge" class="w-9 h-9 rounded-xl bg-zinc-100 text-zinc-950 border border-zinc-300 flex items-center justify-center font-extrabold text-base shadow-sm group-hover:bg-white group-hover:scale-105 transition-all shrink-0">
+            K
+          </div>
+          <div class="truncate">
+            <span id="nav-wiki-name" class="font-bold text-base sm:text-lg tracking-tight text-zinc-100 block truncate">Kho Lưu Trữ Hồ Sơ</span>
+            <span class="text-[11px] text-zinc-400 hidden sm:block -mt-0.5">Cơ Sở Dữ Liệu & Nhân Vật</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="relative flex-1 max-w-md mx-2">
+        <div class="relative">
+          <svg class="w-4 h-4 text-zinc-500 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <input
+            id="global-search-input"
+            type="text"
+            placeholder="Tìm hồ sơ, nhân vật, nội dung..."
+            autocomplete="off"
+            oninput="handleSearchInput(this.value)"
+            onfocus="handleSearchInput(this.value)"
+            class="w-full pl-10 pr-4 py-2 text-sm rounded-xl bg-[#18181c] text-zinc-100 placeholder-zinc-500 border border-[#2c2c34] focus:border-zinc-400 focus:bg-[#1f1f24] outline-none transition-all"
+          />
+        </div>
+        <div id="search-results-dropdown" class="hidden absolute left-0 right-0 mt-2 bg-[#16161a] rounded-xl shadow-2xl border border-[#32323b] overflow-hidden z-50 max-h-80 overflow-y-auto"></div>
+      </div>
+
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
+        <button type="button" onclick="navigateHome()" title="Trang chủ" class="p-2.5 sm:px-3.5 sm:py-2 rounded-xl text-sm font-medium text-zinc-300 hover:text-white hover:bg-[#1f1f24] border border-transparent hover:border-[#2e2e36] transition-all flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
+          <span class="hidden md:inline">Trang chủ</span>
+        </button>
+
+        <button type="button" onclick="openKeywordSettingsModal()" title="Cài đặt Icon & Màu sắc từ khóa tự động" class="p-2.5 sm:px-3 sm:py-2 rounded-xl text-sm font-medium text-zinc-300 hover:text-white hover:bg-[#1f1f24] border border-[#2c2c35] transition-all flex items-center gap-1.5">
+          <span>🏷️</span>
+          <span class="hidden lg:inline">Từ khóa & Icon</span>
+        </button>
+
+        <button type="button" onclick="openCreatePageModal()" class="px-3.5 py-2 rounded-xl text-sm font-semibold bg-zinc-100 hover:bg-white text-zinc-950 shadow-sm transition-all flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M12 4v16m8-8H4"/></svg>
+          <span class="hidden sm:inline">Tạo trang</span>
+        </button>
+
+        <div class="relative">
+          <button type="button" onclick="toggleHeaderMenu()" title="Sao lưu & Quản lý dữ liệu" class="p-2.5 rounded-xl text-zinc-400 hover:text-zinc-100 hover:bg-[#1f1f24] border border-transparent hover:border-[#2e2e36] transition-all">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/></svg>
+          </button>
+          <div id="header-dropdown-menu" class="hidden absolute right-0 mt-2 w-64 bg-[#16161a] rounded-2xl shadow-2xl border border-[#32323b] py-2 z-50">
+            <div class="px-4 py-1.5 text-[11px] font-semibold uppercase tracking-wider text-zinc-500">
+              Cấu hình & Lưu trữ
+            </div>
+            <button type="button" onclick="openKeywordSettingsModal(); toggleHeaderMenu();" class="w-full px-4 py-2.5 text-left text-sm flex items-center gap-2.5 hover:bg-[#222228] text-zinc-200 transition-colors">
+              <span>🏷️</span>
+              <span>Cài đặt Từ khóa & Icon</span>
+            </button>
+            <button type="button" onclick="exportWikiJSON(); toggleHeaderMenu();" class="w-full px-4 py-2.5 text-left text-sm flex items-center gap-2.5 hover:bg-[#222228] text-zinc-200 transition-colors">
+              <span>💾</span>
+              <span>Xuất sao lưu (.JSON)</span>
+            </button>
+            <label class="w-full px-4 py-2.5 text-left text-sm flex items-center gap-2.5 hover:bg-[#222228] text-zinc-200 cursor-pointer transition-colors">
+              <span>📂</span>
+              <span>Nhập dữ liệu (.JSON)</span>
+              <input type="file" accept=".json" onchange="importWikiJSON(event); toggleHeaderMenu();" class="hidden" />
+            </label>
+            <div class="my-1.5 border-t border-[#26262c]"></div>
+            <button type="button" onclick="confirmResetDemo(); toggleHeaderMenu();" class="w-full px-4 py-2.5 text-left text-sm flex items-center gap-2.5 hover:bg-rose-950/30 text-rose-400 transition-colors">
+              <span>🗑️</span>
+              <span>Làm trống toàn bộ dữ liệu</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main id="app-container" class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8"></main>
+
+  <footer class="border-t border-[#222228] bg-[#0e0e11] mt-12">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-zinc-500">
+      <p>Dữ liệu tự động lưu cục bộ trên trình duyệt. Sử dụng <strong class="text-zinc-300">Xuất sao lưu (.JSON)</strong> để lưu trữ ngoại tuyến.</p>
+      <div class="flex items-center gap-4">
+        <button type="button" onclick="navigateHome()" class="hover:text-zinc-200 transition-colors">Trang chủ</button>
+        <button type="button" onclick="openCreatePageModal()" class="hover:text-zinc-200 transition-colors">+ Tạo trang mới</button>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <div id="modal-backdrop" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+    <div id="modal-box" class="bg-[#16161a] text-zinc-100 rounded-2xl shadow-2xl border border-[#32323b] w-full max-w-xl max-h-[90vh] flex flex-col overflow-hidden animate-fade-in"></div>
+  </div>
+
+  <div id="lightbox-overlay" onclick="closeLightbox()" class="hidden fixed inset-0 z-50 bg-black/95 backdrop-blur-sm flex flex-col items-center justify-center p-4 cursor-zoom-out">
+    <button type="button" onclick="closeLightbox()" class="absolute top-4 right-4 w-10 h-10 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-zinc-600 text-zinc-100 flex items-center justify-center text-lg transition-colors">✕</button>
+    <img id="lightbox-img" src="" alt="Minh hoạ phóng to" class="max-w-full max-h-[82vh] rounded-xl border border-zinc-800 shadow-2xl object-contain" onclick="event.stopPropagation()" />
+    <p id="lightbox-caption" class="mt-3 text-zinc-300 text-sm font-medium text-center max-w-2xl px-4"></p>
+  </div>
+
+  <div id="cropper-backdrop" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-[#16161a] text-zinc-100 rounded-2xl shadow-2xl border border-[#32323b] w-full max-w-2xl overflow-hidden animate-fade-in">
+      <div class="px-5 py-3.5 border-b border-[#282830] flex items-center justify-between">
+        <h3 class="font-bold text-base text-white">✂️ Cắt & Căn Chỉnh Khung Ảnh</h3>
+        <button type="button" onclick="closeCropperModal()" class="text-zinc-400 hover:text-white text-lg">✕</button>
+      </div>
+      <div class="p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5 text-xs">
+            <span class="text-zinc-400 font-semibold mr-1">Tỷ lệ khung:</span>
+            <button type="button" onclick="setCropAspect('free')" id="crop-aspect-free" class="px-2.5 py-1 rounded-lg bg-zinc-100 text-zinc-950 font-semibold">Tự do</button>
+            <button type="button" onclick="setCropAspect('1:1')" id="crop-aspect-1:1" class="px-2.5 py-1 rounded-lg bg-[#24242b] text-zinc-300 border border-[#34343e]">1:1 (Vuông)</button>
+            <button type="button" onclick="setCropAspect('3:4')" id="crop-aspect-3:4" class="px-2.5 py-1 rounded-lg bg-[#24242b] text-zinc-300 border border-[#34343e]">3:4 (Chân dung)</button>
+            <button type="button" onclick="setCropAspect('16:9')" id="crop-aspect-16:9" class="px-2.5 py-1 rounded-lg bg-[#24242b] text-zinc-300 border border-[#34343e]">16:9 (Ngang)</button>
+          </div>
+          <span class="text-[11px] text-zinc-400">Kéo khung hoặc góc để chọn vùng cắt</span>
+        </div>
+
+        <div class="bg-[#0a0a0b] border border-[#2c2c35] rounded-xl p-2 flex items-center justify-center overflow-hidden">
+          <canvas id="cropper-canvas" class="max-w-full max-h-[55vh] cursor-crosshair touch-none"></canvas>
+        </div>
+
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="closeCropperModal()" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-medium bg-[#222228] text-zinc-300 border border-[#34343e]">Hủy</button>
+          <button type="button" onclick="applyCropImage()" class="px-5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-zinc-100 hover:bg-white text-zinc-950">✓ Áp dụng vùng cắt</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'personal_fandom_wiki_mono_v4';
+
+    const DEFAULT_WIKI_DATA = {
+      home: {
+        title: 'Kho Lưu Trữ Wiki',
+        subtitle: '',
+        showIntro: true,
+        bannerImage: '',
+        introText: '',
+        boxes: []
+      },
+      pages: {},
+      settings: {
+        keywordIcons: [],
+        keywordColors: []
+      }
+    };
+
+    let wikiData = loadWikiData();
+    let currentView = { type: 'home', pageId: null, missingTitle: '' };
+    let homeEditMode = false;
+    let pageEditMode = false;
+    let lastDeletedSubItem = null;
+    let boxSearchQueries = {};
+    let isCompactViewportRatio = checkCompactViewportRatio();
+
+    let draggedBoxId = null;
+    let draggedItemInfo = null;
+    let activeInfoboxImageIndex = 0;
+
+    function checkCompactViewportRatio() {
+      const w = window.innerWidth || document.documentElement.clientWidth || 0;
+      const h = window.innerHeight || document.documentElement.clientHeight || 1;
+      return w < 1024 || (w / h) < 1.15;
+    }
+
+    function handleViewportRatioChange() {
+      const nextCompact = checkCompactViewportRatio();
+      if (nextCompact !== isCompactViewportRatio) {
+        isCompactViewportRatio = nextCompact;
+        if (currentView.type === 'page') {
+          renderApp();
+        }
+      }
+    }
+
+    function loadWikiData() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          if (parsed && parsed.home && parsed.pages) {
+            if (!parsed.settings) parsed.settings = { keywordIcons: [], keywordColors: [] };
+            if (!parsed.settings.keywordIcons) parsed.settings.keywordIcons = [];
+            if (!parsed.settings.keywordColors) parsed.settings.keywordColors = [];
+            return parsed;
+          }
+        }
+      } catch (err) {
+        console.error('Lỗi đọc dữ liệu:', err);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_WIKI_DATA));
+    }
+
+    function saveWikiData() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(wikiData));
+        updateNavbarBrand();
+      } catch (err) {
+        showToast('Bộ nhớ trình duyệt gần đầy! Hãy xuất file JSON để sao lưu.', 'error');
+      }
+    }
+
+    function updateNavbarBrand() {
+      const nameEl = document.getElementById('nav-wiki-name');
+      const badgeEl = document.getElementById('nav-logo-badge');
+      const title = wikiData.home.title || 'Kho Lưu Trữ Wiki';
+      if (nameEl) nameEl.textContent = title;
+      if (badgeEl) badgeEl.textContent = title.trim().charAt(0).toUpperCase() || 'W';
+    }
+
+    function navigateHome() {
+      currentView = { type: 'home', pageId: null, missingTitle: '' };
+      pageEditMode = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    function navigateToPage(pageId) {
+      if (!wikiData.pages[pageId]) {
+        navigateToMissingPage('Trang chưa được tạo');
+        return;
+      }
+      currentView = { type: 'page', pageId, missingTitle: '' };
+      pageEditMode = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    function navigateToMissingPage(title) {
+      currentView = { type: 'missing', pageId: null, missingTitle: title || 'Trang chưa tồn tại' };
+      pageEditMode = false;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      renderApp();
+    }
+
+    function handleSubItemClick(boxId, itemId) {
+      if (homeEditMode) return;
+      const box = wikiData.home.boxes.find(b => b.id === boxId);
+      if (!box) return;
+      const item = box.items.find(i => i.id === itemId);
+      if (!item) return;
+
+      if (item.linkMode === 'disabled') {
+        showToast('Mục này đang được khóa (Chưa liên kết trang).', 'info');
+        return;
+      }
+      if (item.linkMode === 'missing') {
+        navigateToMissingPage(item.missingTitle || item.label);
+        return;
+      }
+      if (item.linkMode === 'page') {
+        if (item.targetPageId && wikiData.pages[item.targetPageId]) {
+          navigateToPage(item.targetPageId);
+        } else {
+          navigateToMissingPage(item.label);
+        }
+      }
+    }
+
+    function renderApp() {
+      updateNavbarBrand();
+      const container = document.getElementById('app-container');
+      if (!container) return;
+      if (currentView.type === 'home') {
+        container.innerHTML = renderHomeView();
+      } else if (currentView.type === 'page') {
+        container.innerHTML = renderPageView(currentView.pageId);
+      } else if (currentView.type === 'missing') {
+        container.innerHTML = renderMissingPageView(currentView.missingTitle);
+      }
+    }
+
+    function getBoxShadeClasses(shade) {
+      const map = {
+        obsidian: {
+          cardBg: 'bg-[#141417]',
+          border: 'border-[#2a2a32]',
+          headerBg: 'bg-[#1a1a1f]',
+          badge: 'bg-[#26262e] text-zinc-200 border border-[#363640]'
+        },
+        charcoal: {
+          cardBg: 'bg-[#131316]',
+          border: 'border-[#27272f]',
+          headerBg: 'bg-[#18181d]',
+          badge: 'bg-[#23232a] text-zinc-300 border border-[#32323b]'
+        },
+        slate: {
+          cardBg: 'bg-[#151519]',
+          border: 'border-[#2d2d36]',
+          headerBg: 'bg-[#1d1d23]',
+          badge: 'bg-[#292932] text-zinc-200 border border-[#3a3a45]'
+        }
+      };
+      return map[shade] || map.obsidian;
+    }
+
+    function renderHomeView() {
+      const { home, pages } = wikiData;
+      const totalPages = Object.keys(pages).length;
+      const totalBoxes = home.boxes.length;
+
+      return `
+        <div class="animate-fade-in space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-[#141417] p-3.5 sm:px-5 rounded-2xl border border-[#282830]">
+            <div class="flex items-center gap-2 text-xs sm:text-sm text-zinc-400">
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1d1d22] border border-[#2c2c35] font-medium text-zinc-200">
+                📚 ${totalPages} trang bài viết
+              </span>
+              <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#1d1d22] border border-[#2c2c35] font-medium text-zinc-200">
+                🗂️ ${totalBoxes} danh mục
+              </span>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" onclick="openEditIntroModal()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-[#1c1c21] hover:bg-[#25252c] text-zinc-200 border border-[#303039] transition-colors flex items-center gap-1.5">
+                <span>✏️</span>
+                <span>Sửa giới thiệu</span>
+              </button>
+
+              <button type="button" onclick="openBoxModal()" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-medium bg-[#1c1c21] hover:bg-[#25252c] text-zinc-100 border border-[#363640] transition-colors flex items-center gap-1.5">
+                <span>➕</span>
+                <span>Thêm Box Mục Lớn</span>
+              </button>
+
+              <button
+                type="button"
+                onclick="toggleHomeEditMode()"
+                class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 ${
+                  homeEditMode
+                    ? 'bg-zinc-100 text-zinc-950 shadow-md'
+                    : 'bg-[#26262e] hover:bg-[#32323c] text-zinc-100 border border-[#3d3d47]'
+                }"
+              >
+                <span>${homeEditMode ? '✅ Xong bố cục' : '✥ Sửa & Kéo thả bố cục'}</span>
+              </button>
+            </div>
+          </div>
+
+          ${homeEditMode ? `
+            <div class="bg-[#18181c] border border-zinc-600/70 rounded-2xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-sm text-zinc-200">
+              <div class="flex items-start gap-2.5">
+                <span class="text-lg">✥</span>
+                <div>
+                  <p class="font-semibold text-white">Đang bật Chế độ Sửa & Kéo thả Bố cục</p>
+                  <p class="text-xs text-zinc-400 mt-0.5">Kéo thả các Box Mục Lớn hoặc các Mục Nhỏ bên trong để đổi vị trí. Dùng nút 1 Cột / 2 Cột trên mỗi box để căn chỉnh lưới thẳng hàng.</p>
+                </div>
+              </div>
+              <button type="button" onclick="openBoxModal()" class="shrink-0 px-3.5 py-1.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold transition-colors">
+                + Thêm Box Mới
+              </button>
+            </div>
+          ` : ''}
+
+          ${home.showIntro ? `
+            <section class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#18181d] via-[#131316] to-[#0e0e11] border border-[#2c2c35] shadow-lg">
+              ${home.bannerImage ? `
+                <div class="relative w-full h-44 sm:h-56 overflow-hidden border-b border-[#282830]">
+                  <img
+                    src="${escapeHTML(home.bannerImage)}"
+                    alt="Banner Wiki"
+                    onerror="this.parentElement.style.display='none'"
+                    class="w-full h-full object-cover opacity-75 grayscale-[20%]"
+                  />
+                  <div class="absolute inset-0 bg-gradient-to-t from-[#141417] via-transparent to-black/30"></div>
+                </div>
+              ` : ''}
+              <div class="relative z-10 p-6 sm:p-8 max-w-4xl">
+                <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#222228] border border-[#34343e] text-xs font-medium text-zinc-300 mb-3">
+                  <span class="w-1.5 h-1.5 rounded-full bg-zinc-200"></span>
+                  <span>Trang Chủ Lưu Trữ</span>
+                </div>
+                <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-white leading-tight">
+                  ${escapeHTML(home.title)}
+                </h1>
+                ${home.subtitle ? `<p class="mt-2 text-zinc-300 text-sm sm:text-base font-medium">${escapeHTML(home.subtitle)}</p>` : ''}
+                ${home.introText ? `<p class="mt-4 text-sm sm:text-base text-zinc-400 leading-relaxed whitespace-pre-line">${escapeHTML(home.introText)}</p>` : ''}
+              </div>
+            </section>
+          ` : ''}
+
+          ${home.boxes.length === 0 ? `
+            <div class="text-center py-16 bg-[#141417] rounded-3xl border border-dashed border-[#32323b]">
+              <div class="text-4xl mb-3 opacity-80">🗂️</div>
+              <h3 class="text-lg font-bold text-zinc-100">Chưa có Box Mục Lớn nào</h3>
+              <p class="text-sm text-zinc-400 mt-1 max-w-md mx-auto">Tạo các box danh mục như "Nhân vật", "Phe phái", "Hiện vật" để bắt đầu xây dựng trang chủ Wiki của bạn.</p>
+              <button type="button" onclick="openBoxModal()" class="mt-4 px-4 py-2 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-sm font-semibold">
+                + Tạo Box Mục Lớn đầu tiên
+              </button>
+            </div>
+          ` : `
+            <div id="boxes-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start ${homeEditMode ? 'alignment-grid-bg p-2 sm:p-3 rounded-3xl border border-dashed border-[#2e2e36]' : ''}">
+              ${home.boxes.map((box, boxIndex) => renderCategoryBox(box, boxIndex)).join('')}
+            </div>
+          `}
+        </div>
+      `;
+    }
+
+    function renderCategoryBox(box, boxIndex) {
+      const style = getBoxShadeClasses(box.shade);
+      const boxType = box.boxType || 'standard';
+      const isSpecialSearchable = boxType === 'character' || boxType === 'faction';
+      const searchQ = (boxSearchQueries[box.id] || '').trim().toLowerCase();
+
+      const spanClass = box.colSpan === 2 ? 'lg:col-span-2' : 'lg:col-span-1';
+      const itemGridClass = boxType === 'faction'
+        ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-4'
+        : box.colSpan === 2
+          ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+          : 'grid-cols-1 sm:grid-cols-2';
+
+      const typeBadgeHtml = boxType === 'character'
+        ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-zinc-200 text-zinc-950 shrink-0">👤 Nhân vật</span>`
+        : boxType === 'faction'
+          ? `<span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-emerald-950/80 text-emerald-300 border border-emerald-700/60 shrink-0">🏴 Phe phái</span>`
+          : '';
+
+      const filteredItems = searchQ
+        ? box.items.filter(item => {
+            const matchMain = (item.label || '').toLowerCase().includes(searchQ) || (item.sublabel || '').toLowerCase().includes(searchQ);
+            if (matchMain) return true;
+            if (boxType === 'faction') {
+              const members = getFactionMembers(item);
+              return members.some(m => (m.name || '').toLowerCase().includes(searchQ));
+            }
+            return false;
+          })
+        : box.items;
+
+      return `
+        <div
+          id="box-card-${box.id}"
+          data-box-id="${box.id}"
+          draggable="${homeEditMode ? 'true' : 'false'}"
+          ondragstart="handleBoxDragStart(event, '${box.id}')"
+          ondragover="handleBoxDragOver(event, '${box.id}')"
+          ondragleave="handleBoxDragLeave(event, '${box.id}')"
+          ondrop="handleBoxDrop(event, '${box.id}')"
+          ondragend="handleBoxDragEnd(event)"
+          class="${spanClass} ${style.cardBg} rounded-2xl border ${style.border} shadow-md transition-all duration-200 overflow-hidden flex flex-col"
+        >
+          <div class="${style.headerBg} px-4 sm:px-5 py-3.5 border-b ${style.border} flex flex-wrap items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${homeEditMode ? `
+                <span title="Kéo để di chuyển Box" class="cursor-grab active:cursor-grabbing px-1.5 py-1 rounded-lg bg-[#26262e] border border-[#383842] text-zinc-300 hover:text-white select-none font-bold text-xs">⋮⋮</span>
+              ` : ''}
+              <span class="text-lg shrink-0 text-zinc-200">${escapeHTML(box.icon || '📁')}</span>
+              <h2 class="font-bold text-base sm:text-lg text-zinc-100 truncate">${escapeHTML(box.title)}</h2>
+              ${typeBadgeHtml}
+              <span class="text-xs font-semibold px-2 py-0.5 rounded-full ${style.badge} shrink-0">${box.items.length}</span>
+            </div>
+
+            <div class="flex items-center gap-1.5">
+              ${homeEditMode ? `
+                <button type="button" onclick="toggleBoxSpan('${box.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#24242b] text-zinc-200 border border-[#383842] hover:border-zinc-400 transition-colors">
+                  ${box.colSpan === 2 ? '↔ 2 Cột' : '↕ 1 Cột'}
+                </button>
+                <button type="button" onclick="moveBoxStep('${box.id}', -1)" ${boxIndex === 0 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-[#24242b] border border-[#383842] text-zinc-300 disabled:opacity-30 hover:text-white text-xs">▲</button>
+                <button type="button" onclick="moveBoxStep('${box.id}', 1)" ${boxIndex === wikiData.home.boxes.length - 1 ? 'disabled' : ''} class="p-1.5 rounded-lg bg-[#24242b] border border-[#383842] text-zinc-300 disabled:opacity-30 hover:text-white text-xs">▼</button>
+                <button type="button" onclick="openBoxModal('${box.id}')" class="p-1.5 rounded-lg bg-[#24242b] border border-[#383842] text-zinc-300 hover:text-white text-xs">✏️</button>
+                <button type="button" onclick="deleteBox('${box.id}')" class="p-1.5 rounded-lg bg-[#24242b] border border-[#383842] text-zinc-400 hover:text-rose-400 text-xs">🗑️</button>
+              ` : `
+                <button type="button" onclick="openSubItemModal('${box.id}')" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-[#222228] hover:bg-[#2c2c34] text-zinc-200 border border-[#34343e] transition-all flex items-center gap-1">
+                  <span>+</span>
+                  <span>${boxType === 'faction' ? 'Thêm phe phái' : boxType === 'character' ? 'Thêm nhân vật' : 'Thêm mục'}</span>
+                </button>
+              `}
+            </div>
+          </div>
+
+          ${isSpecialSearchable ? `
+            <div class="px-4 sm:px-5 pt-3.5 pb-0">
+              <div class="relative">
+                <svg class="w-3.5 h-3.5 text-zinc-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+                </svg>
+                <input
+                  type="text"
+                  value="${escapeAttr(boxSearchQueries[box.id] || '')}"
+                  oninput="handleBoxSearchInput('${box.id}', this.value)"
+                  placeholder="${boxType === 'faction' ? 'Tìm kiếm phe phái hoặc nhân vật trực thuộc...' : 'Tìm kiếm nhân vật trong mục này...'}"
+                  class="w-full pl-8 pr-8 py-1.5 text-xs rounded-xl bg-[#101013] text-zinc-100 placeholder-zinc-500 border border-[#2a2a33] focus:border-zinc-400 outline-none transition-colors"
+                />
+                ${searchQ ? `
+                  <button type="button" onclick="handleBoxSearchInput('${box.id}', '')" class="absolute right-2.5 top-1/2 -translate-y-1/2 text-zinc-500 hover:text-zinc-200 text-xs">✕</button>
+                ` : ''}
+              </div>
+            </div>
+          ` : ''}
+
+          <div id="box-items-container-${box.id}" class="p-4 sm:p-5 flex-1">
+            ${renderBoxItemsInner(box, filteredItems, searchQ, itemGridClass)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderBoxItemsInner(box, filteredItems, searchQ, itemGridClass) {
+      const boxType = box.boxType || 'standard';
+      if (box.items.length === 0) {
+        return `
+          <div class="py-8 text-center rounded-xl border border-dashed border-[#2c2c34]">
+            <p class="text-xs text-zinc-500">Chưa có mục nhỏ nào trong danh mục này.</p>
+            <button type="button" onclick="openSubItemModal('${box.id}')" class="mt-2 text-xs font-semibold text-zinc-300 hover:text-white underline underline-offset-2">
+              + Thêm mục con đầu tiên
+            </button>
+          </div>
+        `;
+      }
+
+      if (filteredItems.length === 0 && searchQ) {
+        return `
+          <div class="py-8 text-center rounded-xl border border-dashed border-[#2c2c34]">
+            <p class="text-xs text-zinc-400">Không tìm thấy kết quả phù hợp với "<strong class="text-zinc-200">${escapeHTML(searchQ)}</strong>".</p>
+          </div>
+        `;
+      }
+
+      return `
+        <div class="grid ${itemGridClass} gap-3 items-stretch">
+          ${filteredItems.map((item, idx) => boxType === 'faction'
+            ? renderFactionSubItemCard(box, item, idx)
+            : renderSubItemCard(box, item, idx)
+          ).join('')}
+        </div>
+        ${homeEditMode && box.items.length > 0 ? `
+          <button type="button" onclick="openSubItemModal('${box.id}')" class="mt-3 w-full py-2 rounded-xl border border-dashed border-[#363640] text-xs font-semibold text-zinc-400 hover:text-zinc-100 hover:border-zinc-400 transition-colors">
+            + Thêm mục nhỏ vào "${escapeHTML(box.title)}"
+          </button>
+        ` : ''}
+      `;
+    }
+
+    function handleBoxSearchInput(boxId, value) {
+      boxSearchQueries[boxId] = value;
+      const box = wikiData.home.boxes.find(b => b.id === boxId);
+      const container = document.getElementById(`box-items-container-${boxId}`);
+      if (!box || !container) {
+        renderApp();
+        return;
+      }
+      const boxType = box.boxType || 'standard';
+      const searchQ = value.trim().toLowerCase();
+      const itemGridClass = boxType === 'faction'
+        ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-4'
+        : box.colSpan === 2
+          ? 'grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4'
+          : 'grid-cols-1 sm:grid-cols-2';
+
+      const filteredItems = searchQ
+        ? box.items.filter(item => {
+            const matchMain = (item.label || '').toLowerCase().includes(searchQ) || (item.sublabel || '').toLowerCase().includes(searchQ);
+            if (matchMain) return true;
+            if (boxType === 'faction') {
+              const members = getFactionMembers(item);
+              return members.some(m => (m.name || '').toLowerCase().includes(searchQ));
+            }
+            return false;
+          })
+        : box.items;
+
+      container.innerHTML = renderBoxItemsInner(box, filteredItems, searchQ, itemGridClass);
+    }
+
+    function getAllFactionNames() {
+      const names = new Set();
+      (wikiData.home?.boxes || []).forEach(b => {
+        if (b.boxType === 'faction') {
+          (b.items || []).forEach(it => {
+            if (it.label && it.label.trim()) names.add(it.label.trim());
+          });
+        }
+      });
+      return Array.from(names);
+    }
+
+    function findFactionTargetByName(factionName) {
+      const clean = (factionName || '').trim().toLowerCase();
+      if (!clean) return null;
+
+      for (const box of (wikiData.home?.boxes || [])) {
+        if (box.boxType === 'faction') {
+          for (const item of (box.items || [])) {
+            if ((item.label || '').trim().toLowerCase() === clean) {
+              if (item.linkMode === 'page' && item.targetPageId && wikiData.pages[item.targetPageId]) {
+                return { pageId: item.targetPageId, title: wikiData.pages[item.targetPageId].title };
+              }
+            }
+          }
+        }
+      }
+
+      const matchedPage = Object.values(wikiData.pages || {}).find(
+        p => (p.title || '').trim().toLowerCase() === clean
+      );
+      if (matchedPage) {
+        return { pageId: matchedPage.id, title: matchedPage.title };
+      }
+
+      return null;
+    }
+
+    function getFactionMembers(factionItem) {
+      const factionName = (factionItem.label || '').trim().toLowerCase();
+      if (!factionName) return [];
+
+      const membersMap = new Map();
+
+      (wikiData.home?.boxes || []).forEach(b => {
+        if (b.boxType === 'faction') return;
+        (b.items || []).forEach(it => {
+          const matchById = it.factionId && it.factionId === factionItem.id;
+          const matchByName = it.factionName && it.factionName.trim().toLowerCase() === factionName;
+          if (matchById || matchByName) {
+            const key = it.targetPageId ? `page:${it.targetPageId}` : `item:${it.id}`;
+            const linkedPage = it.targetPageId ? wikiData.pages[it.targetPageId] : null;
+            const imgUrl = it.image || (linkedPage?.infobox?.images?.[0]?.url) || '';
+            membersMap.set(key, {
+              name: it.label,
+              image: imgUrl,
+              icon: it.icon || '👤',
+              pageId: linkedPage ? linkedPage.id : null
+            });
+          }
+        });
+      });
+
+      Object.values(wikiData.pages || {}).forEach(page => {
+        const fields = page.infobox?.fields || [];
+        const hasFactionField = fields.some(f => {
+          const k = (f.key || '').trim().toLowerCase();
+          if (k !== 'phe phái' && k !== 'phe phai') return false;
+          const parts = (f.value || '').split(/[\n,;]+/).map(s => s.trim().toLowerCase()).filter(Boolean);
+          return parts.includes(factionName);
+        });
+        if (hasFactionField) {
+          const key = `page:${page.id}`;
+          if (!membersMap.has(key)) {
+            membersMap.set(key, {
+              name: page.title,
+              image: page.infobox?.images?.[0]?.url || '',
+              icon: '👤',
+              pageId: page.id
+            });
+          }
+        }
+      });
+
+      return Array.from(membersMap.values());
+    }
+
+    function renderFactionSubItemCard(box, item, idx) {
+      const isDisabled = item.linkMode === 'disabled';
+      const isMissing = item.linkMode === 'missing' || (item.linkMode === 'page' && !wikiData.pages[item.targetPageId]);
+      const members = getFactionMembers(item);
+      const count = members.length;
+
+      let dynamicSpanClass = 'col-span-1';
+      if (count >= 7) dynamicSpanClass = 'col-span-1 sm:col-span-2 md:col-span-4';
+      else if (count >= 4) dynamicSpanClass = 'col-span-1 sm:col-span-2 md:col-span-3';
+      else if (count >= 2) dynamicSpanClass = 'col-span-1 sm:col-span-2';
+
+      const cardStateClasses = homeEditMode
+        ? 'cursor-grab active:cursor-grabbing border-[#3a3a45] bg-[#1a1a20]'
+        : isDisabled
+          ? 'cursor-not-allowed opacity-65 bg-[#121215] border-[#222228]'
+          : 'cursor-pointer hover:border-zinc-400 bg-[#1b1b20] border-[#2c2c35]';
+
+      return `
+        <div
+          id="subitem-${item.id}"
+          draggable="${homeEditMode ? 'true' : 'false'}"
+          ondragstart="handleItemDragStart(event, '${box.id}', '${item.id}')"
+          ondragover="handleItemDragOver(event, '${box.id}', '${item.id}')"
+          ondragleave="handleItemDragLeave(event, '${item.id}')"
+          ondrop="handleItemDrop(event, '${box.id}', '${item.id}')"
+          ondragend="handleItemDragEnd(event)"
+          onclick="handleSubItemClick('${box.id}', '${item.id}')"
+          class="${dynamicSpanClass} group relative rounded-2xl border p-4 transition-all duration-150 flex flex-col justify-between gap-3 ${cardStateClasses}"
+        >
+          <div class="flex items-center justify-between gap-3 border-b border-[#282832] pb-2.5">
+            <div class="flex items-center gap-2.5 min-w-0">
+              ${item.image ? `
+                <img src="${escapeHTML(item.image)}" alt="${escapeHTML(item.label)}" class="w-10 h-10 rounded-xl object-cover border border-[#383842] shrink-0" />
+              ` : `
+                <div class="w-10 h-10 rounded-xl bg-[#24242b] border border-[#383842] text-zinc-200 flex items-center justify-center text-base font-bold shrink-0">
+                  ${escapeHTML(item.icon || '🏴')}
+                </div>
+              `}
+              <div class="min-w-0">
+                <h3 class="font-extrabold text-sm sm:text-base text-white truncate">${escapeHTML(item.label)}</h3>
+                ${item.sublabel ? `<p class="text-xs text-zinc-400 truncate">${escapeHTML(item.sublabel)}</p>` : ''}
+              </div>
+            </div>
+            <span class="text-[11px] font-semibold px-2.5 py-0.5 rounded-full bg-[#24242b] border border-[#363640] text-zinc-300 shrink-0">
+              ${count} nhân vật
+            </span>
+          </div>
+
+          <div>
+            ${count === 0 ? `
+              <p class="text-xs text-zinc-500 italic py-2">Chưa có nhân vật nào thuộc phe phái này.</p>
+            ` : `
+              <div class="flex flex-wrap gap-2.5 pt-0.5">
+                ${members.map(m => `
+                  <div
+                    onclick="event.stopPropagation(); ${m.pageId ? `navigateToPage('${m.pageId}')` : `showToast('Nhân vật này chưa có trang riêng.', 'info')`}"
+                    title="${m.pageId ? `Mở trang: ${escapeAttr(m.name)}` : escapeAttr(m.name)}"
+                    class="w-20 sm:w-22 p-2 rounded-xl bg-[#141418] hover:bg-[#23232a] border border-[#2c2c35] hover:border-zinc-400 transition-all flex flex-col items-center text-center gap-1.5 ${m.pageId ? 'cursor-pointer' : 'cursor-default'}"
+                  >
+                    ${m.image ? `
+                      <img src="${escapeHTML(m.image)}" alt="${escapeHTML(m.name)}" class="w-12 h-12 rounded-xl object-cover border border-[#383842] bg-[#101013]" />
+                    ` : `
+                      <div class="w-12 h-12 rounded-xl bg-[#222228] border border-[#383842] text-zinc-200 flex items-center justify-center text-sm font-bold">
+                        ${escapeHTML(m.icon || '👤')}
+                      </div>
+                    `}
+                    <span class="text-[11px] font-semibold text-zinc-200 line-clamp-2 leading-tight w-full">${escapeHTML(m.name)}</span>
+                  </div>
+                `).join('')}
+              </div>
+            `}
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-2 border-t border-[#24242c]">
+            ${isDisabled
+              ? `<span class="text-[10px] text-zinc-500">🔒 Khóa trang phe phái</span>`
+              : isMissing
+                ? `<span class="text-[10px] text-rose-300">⚠️ Chưa tạo trang phe phái</span>`
+                : `<span class="text-[10px] text-emerald-400 font-medium">📄 Nhấn khung để xem trang phe phái</span>`
+            }
+            ${homeEditMode ? `
+              <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                <button type="button" onclick="openSubItemModal('${box.id}', '${item.id}')" title="Sửa phe phái" class="p-1.5 rounded-lg hover:bg-[#2c2c35] text-xs text-zinc-200">✏️</button>
+                <button type="button" onclick="deleteSubItem('${box.id}', '${item.id}')" title="Xóa phe phái" class="px-2 py-1 rounded-lg bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800/50 text-rose-300 text-xs font-bold">✕</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderSubItemCard(box, item, idx) {
+      const isDisabled = item.linkMode === 'disabled';
+      const isMissing = item.linkMode === 'missing' || (item.linkMode === 'page' && !wikiData.pages[item.targetPageId]);
+      const thumbSize = parseInt(item.imageSize, 10) || 48;
+      const thumbFit = item.imageFit || 'cover';
+
+      let statusBadge = '';
+      if (isDisabled) {
+        statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#18181c] border border-[#2a2a32] text-zinc-500">🔒 Khóa liên kết</span>`;
+      } else if (isMissing) {
+        statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-rose-950/40 border border-rose-900/50 text-rose-300">⚠️ Trang chưa tạo</span>`;
+      } else {
+        statusBadge = `<span class="inline-flex items-center gap-1 text-[10px] font-medium px-2 py-0.5 rounded-full bg-[#26262e] border border-[#383842] text-zinc-200">📄 Xem hồ sơ</span>`;
+      }
+
+      const cardStateClasses = homeEditMode
+        ? 'cursor-grab active:cursor-grabbing border-[#3a3a45] bg-[#1a1a20]'
+        : isDisabled
+          ? 'cursor-not-allowed opacity-60 bg-[#121215] border-[#222228]'
+          : 'cursor-pointer hover:-translate-y-0.5 hover:shadow-lg hover:border-zinc-400 bg-[#1b1b20] border-[#2c2c35]';
+
+      return `
+        <div
+          id="subitem-${item.id}"
+          draggable="${homeEditMode ? 'true' : 'false'}"
+          ondragstart="handleItemDragStart(event, '${box.id}', '${item.id}')"
+          ondragover="handleItemDragOver(event, '${box.id}', '${item.id}')"
+          ondragleave="handleItemDragLeave(event, '${item.id}')"
+          ondrop="handleItemDrop(event, '${box.id}', '${item.id}')"
+          ondragend="handleItemDragEnd(event)"
+          onclick="handleSubItemClick('${box.id}', '${item.id}')"
+          class="group relative rounded-xl border p-3 transition-all duration-150 flex flex-col justify-between gap-2.5 ${cardStateClasses}"
+        >
+          <div class="flex items-center gap-3 min-w-0">
+            ${item.image ? `
+              <img
+                src="${escapeHTML(item.image)}"
+                alt="${escapeHTML(item.label)}"
+                style="width:${thumbSize}px; height:${thumbSize}px; object-fit:${thumbFit};"
+                onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
+                class="rounded-xl shrink-0 border border-[#34343e] bg-[#141417] ${isDisabled ? 'grayscale opacity-70' : ''}"
+              />
+              <div style="display:none; width:${thumbSize}px; height:${thumbSize}px;" class="rounded-xl bg-[#24242b] border border-[#34343e] text-zinc-200 items-center justify-center text-sm font-bold shrink-0">
+                ${escapeHTML(item.icon || '👤')}
+              </div>
+            ` : `
+              <div style="width:${thumbSize}px; height:${thumbSize}px;" class="rounded-xl bg-[#24242b] border border-[#34343e] text-zinc-200 flex items-center justify-center text-sm font-bold shrink-0">
+                ${escapeHTML(item.icon || '👤')}
+              </div>
+            `}
+
+            <div class="min-w-0 flex-1">
+              <h3 class="font-bold text-sm text-zinc-100 truncate ${!isDisabled && !homeEditMode ? 'group-hover:text-white' : ''}">
+                ${escapeHTML(item.label)}
+              </h3>
+              ${item.sublabel ? `<p class="text-xs text-zinc-400 truncate mt-0.5">${escapeHTML(item.sublabel)}</p>` : ''}
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-[#26262e]">
+            ${statusBadge}
+            ${homeEditMode ? `
+              <div class="flex items-center gap-1" onclick="event.stopPropagation()">
+                <button type="button" onclick="openSubItemModal('${box.id}', '${item.id}')" title="Sửa mục" class="p-1.5 rounded-lg hover:bg-[#2c2c35] text-xs text-zinc-200 transition-colors">✏️</button>
+                <button type="button" onclick="deleteSubItem('${box.id}', '${item.id}')" title="Xóa mục nhỏ" class="px-2 py-1 rounded-lg bg-rose-950/40 hover:bg-rose-900/60 border border-rose-800/50 text-rose-300 hover:text-white text-xs font-bold transition-colors">✕</button>
+              </div>
+            ` : `
+              ${!isDisabled ? `<span class="text-xs text-zinc-500 group-hover:text-zinc-200 group-hover:translate-x-0.5 transition-all">→</span>` : ''}
+            `}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleHomeEditMode() {
+      homeEditMode = !homeEditMode;
+      renderApp();
+    }
+
+    function toggleBoxSpan(boxId) {
+      const box = wikiData.home.boxes.find(b => b.id === boxId);
+      if (!box) return;
+      box.colSpan = box.colSpan === 2 ? 1 : 2;
+      saveWikiData();
+      renderApp();
+    }
+
+    function moveBoxStep(boxId, direction) {
+      const idx = wikiData.home.boxes.findIndex(b => b.id === boxId);
+      if (idx === -1) return;
+      const newIdx = idx + direction;
+      if (newIdx < 0 || newIdx >= wikiData.home.boxes.length) return;
+      const [moved] = wikiData.home.boxes.splice(idx, 1);
+      wikiData.home.boxes.splice(newIdx, 0, moved);
+      saveWikiData();
+      renderApp();
+    }
+
+    function handleBoxDragStart(e, boxId) {
+      if (!homeEditMode || draggedItemInfo) return;
+      draggedBoxId = boxId;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', boxId);
+      setTimeout(() => {
+        const el = document.getElementById(`box-card-${boxId}`);
+        if (el) el.classList.add('dragging-opacity');
+      }, 0);
+    }
+
+    function handleBoxDragOver(e, targetBoxId) {
+      if (!homeEditMode) return;
+      e.preventDefault();
+      if (draggedBoxId && draggedBoxId !== targetBoxId) {
+        const el = document.getElementById(`box-card-${targetBoxId}`);
+        if (el) el.classList.add('drag-over-box');
+      }
+    }
+
+    function handleBoxDragLeave(e, targetBoxId) {
+      const el = document.getElementById(`box-card-${targetBoxId}`);
+      if (el) el.classList.remove('drag-over-box');
+    }
+
+    function handleBoxDrop(e, targetBoxId) {
+      if (!homeEditMode) return;
+      e.preventDefault();
+      const targetEl = document.getElementById(`box-card-${targetBoxId}`);
+      if (targetEl) targetEl.classList.remove('drag-over-box');
+
+      if (draggedItemInfo) {
+        const { boxId: fromBoxId, itemId } = draggedItemInfo;
+        const fromBox = wikiData.home.boxes.find(b => b.id === fromBoxId);
+        const toBox = wikiData.home.boxes.find(b => b.id === targetBoxId);
+        if (fromBox && toBox) {
+          const itemIdx = fromBox.items.findIndex(i => i.id === itemId);
+          if (itemIdx !== -1) {
+            const [movedItem] = fromBox.items.splice(itemIdx, 1);
+            toBox.items.push(movedItem);
+            draggedItemInfo = null;
+            saveWikiData();
+            renderApp();
+            showToast('Đã di chuyển mục sang danh mục mới!', 'success');
+          }
+        }
+        return;
+      }
+
+      if (draggedBoxId && draggedBoxId !== targetBoxId) {
+        const fromIdx = wikiData.home.boxes.findIndex(b => b.id === draggedBoxId);
+        const toIdx = wikiData.home.boxes.findIndex(b => b.id === targetBoxId);
+        if (fromIdx !== -1 && toIdx !== -1) {
+          const [movedBox] = wikiData.home.boxes.splice(fromIdx, 1);
+          wikiData.home.boxes.splice(toIdx, 0, movedBox);
+          saveWikiData();
+          renderApp();
+        }
+      }
+      draggedBoxId = null;
+    }
+
+    function handleBoxDragEnd() {
+      draggedBoxId = null;
+      document.querySelectorAll('.dragging-opacity').forEach(el => el.classList.remove('dragging-opacity'));
+      document.querySelectorAll('.drag-over-box').forEach(el => el.classList.remove('drag-over-box'));
+    }
+
+    function handleItemDragStart(e, boxId, itemId) {
+      if (!homeEditMode) return;
+      e.stopPropagation();
+      draggedItemInfo = { boxId, itemId };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', itemId);
+      setTimeout(() => {
+        const el = document.getElementById(`subitem-${itemId}`);
+        if (el) el.classList.add('dragging-opacity');
+      }, 0);
+    }
+
+    function handleItemDragOver(e, targetBoxId, targetItemId) {
+      if (!homeEditMode || !draggedItemInfo) return;
+      e.preventDefault();
+      e.stopPropagation();
+      if (draggedItemInfo.itemId !== targetItemId) {
+        const el = document.getElementById(`subitem-${targetItemId}`);
+        if (el) el.classList.add('drag-over-item');
+      }
+    }
+
+    function handleItemDragLeave(e, targetItemId) {
+      const el = document.getElementById(`subitem-${targetItemId}`);
+      if (el) el.classList.remove('drag-over-item');
+    }
+
+    function handleItemDrop(e, targetBoxId, targetItemId) {
+      if (!homeEditMode || !draggedItemInfo) return;
+      e.preventDefault();
+      e.stopPropagation();
+
+      const el = document.getElementById(`subitem-${targetItemId}`);
+      if (el) el.classList.remove('drag-over-item');
+
+      const { boxId: fromBoxId, itemId: fromItemId } = draggedItemInfo;
+      if (fromBoxId === targetBoxId && fromItemId === targetItemId) return;
+
+      const fromBox = wikiData.home.boxes.find(b => b.id === fromBoxId);
+      const toBox = wikiData.home.boxes.find(b => b.id === targetBoxId);
+      if (!fromBox || !toBox) return;
+
+      const fromIdx = fromBox.items.findIndex(i => i.id === fromItemId);
+      if (fromIdx === -1) return;
+      const [movedItem] = fromBox.items.splice(fromIdx, 1);
+
+      const toIdx = toBox.items.findIndex(i => i.id === targetItemId);
+      if (toIdx === -1) {
+        toBox.items.push(movedItem);
+      } else {
+        toBox.items.splice(toIdx, 0, movedItem);
+      }
+
+      draggedItemInfo = null;
+      saveWikiData();
+      renderApp();
+    }
+
+    function handleItemDragEnd() {
+      draggedItemInfo = null;
+      document.querySelectorAll('.dragging-opacity').forEach(el => el.classList.remove('dragging-opacity'));
+      document.querySelectorAll('.drag-over-item').forEach(el => el.classList.remove('drag-over-item'));
+      document.querySelectorAll('.drag-over-box').forEach(el => el.classList.remove('drag-over-box'));
+    }
+
+    function renderMissingPageView(missingTitle) {
+      return `
+        <div class="animate-fade-in max-w-2xl mx-auto my-8 bg-[#141417] rounded-3xl border border-[#2c2c35] p-8 sm:p-10 text-center shadow-xl">
+          <div class="w-16 h-16 rounded-2xl bg-[#1f1f24] border border-[#34343e] text-zinc-300 flex items-center justify-center text-3xl mx-auto mb-4">
+            📄
+          </div>
+          <span class="inline-block px-3 py-1 rounded-full text-xs font-semibold bg-rose-950/50 border border-rose-900/60 text-rose-300 mb-2">
+            Trang chưa tồn tại
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-white">
+            "${escapeHTML(missingTitle)}"
+          </h1>
+          <p class="mt-3 text-sm sm:text-base text-zinc-400 leading-relaxed">
+            Hồ sơ này hiện chưa được khởi tạo trong cơ sở dữ liệu Wiki. Bạn có thể tạo ngay bài viết mới cho đối tượng này chỉ với một cú nhấp chuột.
+          </p>
+
+          <div class="mt-7 flex flex-wrap items-center justify-center gap-3">
+            <button type="button" onclick="navigateHome()" class="px-4 py-2.5 rounded-xl text-sm font-medium bg-[#1d1d22] hover:bg-[#26262d] text-zinc-200 border border-[#32323b] transition-colors">
+              ← Quay lại Trang chủ
+            </button>
+            <button type="button" onclick="openCreatePageModal('${escapeAttr(missingTitle)}')" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-zinc-100 hover:bg-white text-zinc-950 shadow-md transition-all">
+              + Tạo trang "${escapeHTML(missingTitle)}" ngay
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function switchInfoboxImage(idx) {
+      activeInfoboxImageIndex = idx;
+      renderApp();
+    }
+
+    function renderPageView(pageId) {
+      const page = wikiData.pages[pageId];
+      if (!page) return renderMissingPageView('Không tìm thấy trang');
+
+      const richOpts = { context: 'article' };
+      const infoboxOpts = { context: 'infobox', inline: true };
+
+      const sections = page.blocks.filter(b => b.heading && b.heading.trim() !== '');
+      const images = (page.infobox && page.infobox.images) || [];
+      if (activeInfoboxImageIndex >= images.length) activeInfoboxImageIndex = 0;
+
+      const showInfoboxOnTop = checkCompactViewportRatio();
+      isCompactViewportRatio = showInfoboxOnTop;
+
+      const infoboxAsideHtml = `
+        <aside class="${showInfoboxOnTop ? 'order-first lg:col-span-12' : 'lg:col-span-4'} bg-[#141417] rounded-3xl border border-[#2c2c35] shadow-md overflow-hidden">
+          <div class="bg-[#1b1b20] px-5 py-4 border-b border-[#2c2c35] text-center relative">
+            <h2 class="font-extrabold text-lg sm:text-xl text-white">
+              ${escapeHTML(page.title)}
+            </h2>
+            ${page.infobox?.subtitle ? `
+              <p class="text-xs font-semibold uppercase tracking-wider text-zinc-400 mt-0.5">
+                ${escapeHTML(page.infobox.subtitle)}
+              </p>
+            ` : ''}
+            <button type="button" onclick="openInfoboxModal('${page.id}')" class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#25252c] hover:bg-[#2f2f38] text-zinc-200 border border-[#383842] transition-colors">
+              <span>✏️ Sửa Infobox & Ảnh đại diện</span>
+            </button>
+          </div>
+
+          ${images.length > 1 ? `
+            <div class="flex border-b border-[#282830] bg-[#101013] overflow-x-auto">
+              ${images.map((img, i) => `
+                <button
+                  type="button"
+                  onclick="switchInfoboxImage(${i})"
+                  class="flex-1 py-2.5 px-3 text-xs font-semibold whitespace-nowrap border-b-2 transition-colors ${
+                    i === activeInfoboxImageIndex
+                      ? 'border-zinc-100 text-white bg-[#18181c]'
+                      : 'border-transparent text-zinc-500 hover:text-zinc-200'
+                  }"
+                >
+                  ${escapeHTML(img.label || `Ảnh ${i + 1}`)}
+                </button>
+              `).join('')}
+            </div>
+          ` : ''}
+
+          <div class="${showInfoboxOnTop ? 'grid grid-cols-1 md:grid-cols-12 items-start' : ''}">
+            <div class="${showInfoboxOnTop ? 'md:col-span-5 md:border-b-0 md:border-r' : 'border-b'} p-4 bg-[#101013] border-[#282830]">
+              ${images.length > 0 ? (() => {
+                const curImg = images[activeInfoboxImageIndex];
+                const imgMaxH = parseInt(curImg.height, 10) || 384;
+                const imgWidthPct = parseInt(curImg.widthPct, 10) || 100;
+                const imgFit = curImg.fit || 'cover';
+                return `
+                  <div class="relative group rounded-2xl overflow-hidden border border-[#2e2e36] bg-[#18181c] mx-auto" style="width:${imgWidthPct}%;">
+                    <img
+                      src="${escapeHTML(curImg.url)}"
+                      alt="${escapeHTML(page.title)}"
+                      style="max-height:${imgMaxH}px; object-fit:${imgFit};"
+                      onclick="openLightbox('${escapeAttr(curImg.url)}', '${escapeAttr(page.title + ' - ' + (curImg.label || ''))}')"
+                      onerror="this.src='https://placehold.co/500x600/18181b/a1a1aa?text=Loi+Tai+Anh'"
+                      class="w-full cursor-zoom-in group-hover:scale-[1.02] transition-transform duration-300"
+                    />
+                    <div class="absolute bottom-2 right-2 px-2.5 py-1 rounded-lg bg-black/75 border border-zinc-700 text-zinc-200 text-[11px] backdrop-blur-xs pointer-events-none">
+                      🔍 Phóng to
+                    </div>
+                  </div>
+                `;
+              })() : `
+                <div onclick="openInfoboxModal('${page.id}')" class="py-10 rounded-2xl border border-dashed border-[#32323b] text-center cursor-pointer hover:border-zinc-400 transition-colors">
+                  <span class="text-2xl opacity-80">🖼️</span>
+                  <p class="text-xs font-medium text-zinc-400 mt-1.5">Nhấn để thêm ảnh nhân vật / minh hoạ</p>
+                </div>
+              `}
+            </div>
+
+            <div class="${showInfoboxOnTop ? 'md:col-span-7' : ''} divide-y divide-[#222228]">
+              ${(page.infobox?.fields || []).length === 0 ? `
+                <div class="p-5 text-center text-xs text-zinc-500">
+                  Chưa có thông số chi tiết. Nhấn "Sửa Infobox" để thêm dòng thông tin.
+                </div>
+              ` : (page.infobox.fields).map((f, fIdx) => `
+                <div
+                  draggable="true"
+                  ondragstart="handlePageInfoboxFieldDragStart(event, '${page.id}', ${fIdx})"
+                  ondragover="handlePageInfoboxFieldDragOver(event, ${fIdx})"
+                  ondragleave="handlePageInfoboxFieldDragLeave(event)"
+                  ondrop="handlePageInfoboxFieldDrop(event, '${page.id}', ${fIdx})"
+                  ondragend="handlePageInfoboxFieldDragEnd()"
+                  id="page-ib-row-${fIdx}"
+                  class="px-5 py-3 grid grid-cols-12 gap-2 text-xs sm:text-sm items-start hover:bg-[#19191e]/70 transition-colors cursor-grab active:cursor-grabbing"
+                  title="Kéo để đổi thứ tự dòng thông số"
+                >
+                  <div class="col-span-5 font-semibold text-zinc-400 flex items-start gap-1.5">
+                    <span class="text-zinc-600 select-none text-[11px] mt-0.5">⋮⋮</span>
+                    <span class="whitespace-pre-line break-words">${formatWikiRichText(f.key, infoboxOpts)}</span>
+                  </div>
+                  <div class="col-span-7 text-zinc-100 font-medium whitespace-pre-line break-words">
+                    ${renderInfoboxFieldValue(f, infoboxOpts)}
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </aside>
+      `;
+
+      return `
+        <div class="animate-fade-in space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-3 bg-[#141417] px-4 py-3 rounded-2xl border border-[#282830]">
+            <div class="flex items-center gap-2 text-xs sm:text-sm">
+              <button type="button" onclick="navigateHome()" class="text-zinc-400 hover:text-white font-medium transition-colors">
+                Trang chủ
+              </button>
+              <span class="text-zinc-600">/</span>
+              <span class="px-2.5 py-0.5 rounded-md font-semibold bg-[#222228] text-zinc-200 border border-[#34343e]">${escapeHTML(page.category || 'Hồ sơ')}</span>
+              <span class="text-zinc-600 hidden sm:inline">/</span>
+              <span class="font-semibold text-zinc-100 truncate max-w-[160px] sm:max-w-xs hidden sm:inline">${escapeHTML(page.title)}</span>
+            </div>
+
+            <div class="flex items-center gap-2">
+              <button type="button" onclick="openInsertPageLinkModal('${page.id}')" class="px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold bg-[#1c1c22] hover:bg-[#27272f] text-emerald-400 border border-emerald-800/50 transition-all flex items-center gap-1.5">
+                <span>🔗</span>
+                <span>Gắn liên kết trang</span>
+              </button>
+              <button
+                type="button"
+                onclick="togglePageEditMode()"
+                class="px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-1.5 ${
+                  pageEditMode
+                    ? 'bg-zinc-100 text-zinc-950 shadow-sm'
+                    : 'bg-[#24242b] hover:bg-[#2f2f38] text-zinc-100 border border-[#383842]'
+                }"
+              >
+                <span>${pageEditMode ? '✅ Hoàn tất chỉnh sửa' : '✏️ Chỉnh sửa trang'}</span>
+              </button>
+              <button type="button" onclick="deleteWikiPage('${page.id}')" title="Xóa trang này" class="p-2 rounded-xl text-zinc-400 hover:text-rose-400 hover:bg-rose-950/30 border border-[#2e2e36] text-xs sm:text-sm transition-colors">
+                🗑️
+              </button>
+            </div>
+          </div>
+
+          ${pageEditMode ? `
+            <div class="bg-[#18181c] border border-zinc-600/70 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3 text-sm">
+              <div class="text-zinc-200">
+                <p class="font-bold text-white">Chế độ Chỉnh sửa Trang Thông Tin</p>
+                <p class="text-xs text-zinc-400 mt-0.5">Gõ [[Tên trang]] để liên kết trang, ||văn bản|| để làm mờ, hoặc (chữ) để tự thu nhỏ chữ trong ngoặc.</p>
+              </div>
+              <button type="button" onclick="openEditPageMetaModal('${page.id}')" class="px-3.5 py-1.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-semibold transition-colors">
+                ⚙️ Sửa Tiêu đề & Tóm tắt
+              </button>
+            </div>
+          ` : ''}
+
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
+            ${showInfoboxOnTop ? infoboxAsideHtml : ''}
+
+            <article class="${showInfoboxOnTop ? 'lg:col-span-12' : 'lg:col-span-8'} bg-[#141417] rounded-3xl border border-[#282830] p-5 sm:p-8 shadow-md space-y-6">
+              <header class="border-b border-[#26262e] pb-5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg bg-[#202026] text-zinc-300 border border-[#32323c]">
+                    ${escapeHTML(page.category || 'Hồ Sơ Wiki')}
+                  </span>
+                  ${pageEditMode ? `
+                    <button type="button" onclick="openEditPageMetaModal('${page.id}')" class="text-xs font-semibold text-zinc-300 hover:text-white underline underline-offset-2">
+                      ✏️ Sửa tiêu đề / mô tả đầu trang
+                    </button>
+                  ` : ''}
+                </div>
+                <h1 class="mt-3 text-2xl sm:text-4xl font-extrabold text-white tracking-tight">
+                  ${escapeHTML(page.title)}
+                </h1>
+                ${page.summary ? `
+                  <div class="mt-3 text-sm sm:text-base text-zinc-300 leading-relaxed space-y-2">
+                    ${formatWikiRichText(page.summary, richOpts)}
+                  </div>
+                ` : ''}
+              </header>
+
+              ${sections.length > 0 ? `
+                <nav class="bg-[#19191e] border border-[#2c2c35] rounded-2xl p-4 max-w-md">
+                  <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-400 mb-2.5">
+                    <span>📑 Mục lục nội dung</span>
+                  </div>
+                  <ol class="space-y-1.5 text-sm">
+                    ${sections.map((sec, i) => `
+                      <li>
+                        <a href="#sec-${sec.id}" class="text-zinc-200 hover:text-white hover:underline underline-offset-4 flex items-center gap-2 transition-colors">
+                          <span class="text-xs font-mono text-zinc-500">${String(i + 1).padStart(2, '0')}.</span>
+                          <span>${escapeHTML(sec.heading)}</span>
+                        </a>
+                      </li>
+                    `).join('')}
+                  </ol>
+                </nav>
+              ` : ''}
+
+              <div class="space-y-7">
+                ${page.blocks.length === 0 ? `
+                  <div class="py-10 text-center rounded-2xl border border-dashed border-[#2e2e36]">
+                    <p class="text-sm text-zinc-500">Trang này chưa có nội dung chi tiết.</p>
+                  </div>
+                ` : page.blocks.map((block, idx) => renderArticleBlock(page, block, idx)).join('')}
+              </div>
+
+              <div class="pt-5 border-t border-[#26262e]">
+                <p class="text-xs font-semibold text-zinc-400 mb-2.5">➕ Thêm khối nội dung mới vào trang:</p>
+                <div class="flex flex-wrap gap-2">
+                  <button type="button" onclick="openBlockModal('${page.id}', 'section')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#1d1d22] hover:bg-[#27272e] text-zinc-200 border border-[#32323b] transition-colors flex items-center gap-1.5">
+                    <span>📝</span>
+                    <span>Thêm Mục Văn Bản</span>
+                  </button>
+                  <button type="button" onclick="openBlockModal('${page.id}', 'gallery')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#1d1d22] hover:bg-[#27272e] text-zinc-200 border border-[#32323b] transition-colors flex items-center gap-1.5">
+                    <span>🖼️</span>
+                    <span>Thêm Hình Ảnh / Minh Hoạ</span>
+                  </button>
+                  <button type="button" onclick="openBlockModal('${page.id}', 'quote')" class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-[#1d1d22] hover:bg-[#27272e] text-zinc-200 border border-[#32323b] transition-colors flex items-center gap-1.5">
+                    <span>💬</span>
+                    <span>Thêm Trích Dẫn / Lore</span>
+                  </button>
+                </div>
+              </div>
+            </article>
+
+            ${!showInfoboxOnTop ? infoboxAsideHtml : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderInfoboxFieldValue(field, infoboxOpts) {
+      const keyClean = (field.key || '').trim().toLowerCase();
+      if (keyClean === 'phe phái' || keyClean === 'phe phai') {
+        const rawVal = field.value || '';
+        const tokens = rawVal.split(/([,\n;]+)/);
+        return tokens.map(part => {
+          const trimmed = part.trim();
+          if (!trimmed || /^[,\n;]+$/.test(part)) {
+            return escapeHTML(part).replace(/\n/g, '<br/>');
+          }
+          const bracketMatch = trimmed.match(/^\[\[([^\]]+)\]\]$/);
+          const lookupName = bracketMatch ? bracketMatch[1].trim() : trimmed;
+          const factionTarget = findFactionTargetByName(lookupName);
+          if (factionTarget) {
+            return `<span onclick="navigateToPage('${factionTarget.pageId}')" class="wiki-auto-link" title="Đi tới trang phe phái: ${escapeAttr(factionTarget.title)}">${escapeHTML(lookupName)}</span>`;
+          }
+          if (bracketMatch) {
+            return formatWikiRichText(trimmed, infoboxOpts);
+          }
+          return formatWikiRichText(trimmed, { context: 'infobox', inline: true });
+        }).join('');
+      }
+      return formatWikiRichText(field.value, infoboxOpts);
+    }
+
+    function renderArticleBlock(page, block, idx) {
+      const richOpts = { context: 'article' };
+      const controls = pageEditMode ? `
+        <div class="flex items-center gap-1.5 mb-2.5 justify-end">
+          <button type="button" onclick="moveBlockStep('${page.id}', '${block.id}', -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-[#222228] border border-[#34343e] text-zinc-300 text-xs disabled:opacity-30 hover:text-white">▲ Lên</button>
+          <button type="button" onclick="moveBlockStep('${page.id}', '${block.id}', 1)" ${idx === page.blocks.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded-lg bg-[#222228] border border-[#34343e] text-zinc-300 text-xs disabled:opacity-30 hover:text-white">▼ Xuống</button>
+          <button type="button" onclick="openBlockModal('${page.id}', '${block.type}', '${block.id}')" class="px-2.5 py-1 rounded-lg bg-[#282830] border border-[#3c3c46] text-zinc-100 text-xs font-semibold">✏️ Sửa</button>
+          <button type="button" onclick="deleteBlock('${page.id}', '${block.id}')" class="px-2.5 py-1 rounded-lg bg-rose-950/40 border border-rose-900/50 text-rose-300 text-xs font-semibold">🗑️ Xóa</button>
+        </div>
+      ` : '';
+
+      if (block.type === 'quote') {
+        return `
+          <div id="sec-${block.id}" class="relative ${pageEditMode ? 'p-3.5 rounded-2xl border border-dashed border-zinc-600' : ''}">
+            ${controls}
+            <blockquote class="bg-[#19191e] border-l-4 border-zinc-300 rounded-r-2xl p-4 sm:p-5">
+              <p class="italic text-sm sm:text-base text-zinc-200 leading-relaxed">
+                “${formatWikiRichText(block.quoteText || '', { context: 'article', inline: true })}”
+              </p>
+              ${block.quoteAuthor ? `
+                <footer class="mt-2 text-xs font-semibold text-zinc-400">
+                  — ${formatWikiRichText(block.quoteAuthor, { context: 'article', inline: true })}
+                </footer>
+              ` : ''}
+            </blockquote>
+          </div>
+        `;
+      }
+
+      if (block.type === 'gallery') {
+        const imgs = block.images || [];
+        return `
+          <section id="sec-${block.id}" class="scroll-mt-24 ${pageEditMode ? 'p-3.5 rounded-2xl border border-dashed border-zinc-600' : ''}">
+            ${controls}
+            ${block.heading ? `
+              <h2 class="text-xl sm:text-2xl font-bold text-white border-b border-[#26262e] pb-2.5 mb-4 flex items-center justify-between">
+                <span>${escapeHTML(block.heading)}</span>
+                <button type="button" onclick="openBlockModal('${page.id}', 'gallery', '${block.id}')" class="text-xs font-semibold text-zinc-400 hover:text-white underline underline-offset-2">
+                  + Thêm/Sửa ảnh
+                </button>
+              </h2>
+            ` : ''}
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              ${imgs.map(img => `
+                <figure class="group rounded-2xl overflow-hidden border border-[#2c2c35] bg-[#19191e] flex flex-col">
+                  <div class="overflow-hidden aspect-video bg-[#101013]">
+                    <img
+                      src="${escapeHTML(img.url)}"
+                      alt="${escapeHTML(img.caption || 'Minh hoạ')}"
+                      onclick="openLightbox('${escapeAttr(img.url)}', '${escapeAttr(img.caption || '')}')"
+                      onerror="this.src='https://placehold.co/600x400/18181b/a1a1aa?text=Khong+Tai+Duoc+Anh'"
+                      class="w-full h-full object-cover cursor-zoom-in group-hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                  ${img.caption ? `
+                    <figcaption class="p-3 text-xs text-zinc-300 leading-snug border-t border-[#26262e]">
+                      ${escapeHTML(img.caption)}
+                    </figcaption>
+                  ` : ''}
+                </figure>
+              `).join('')}
+            </div>
+          </section>
+        `;
+      }
+
+      return `
+        <section id="sec-${block.id}" class="scroll-mt-24 ${pageEditMode ? 'p-3.5 rounded-2xl border border-dashed border-zinc-600' : ''}">
+          ${controls}
+          ${block.heading ? `
+            <h2 class="text-xl sm:text-2xl font-bold text-white border-b border-[#26262e] pb-2.5 mb-3 flex items-center justify-between">
+              <span>${escapeHTML(block.heading)}</span>
+              ${!pageEditMode ? `
+                <button type="button" onclick="openBlockModal('${page.id}', 'section', '${block.id}')" class="opacity-0 hover:opacity-100 focus:opacity-100 transition-opacity text-xs font-medium text-zinc-500 hover:text-zinc-200">
+                  ✏️ Sửa mục
+                </button>
+              ` : ''}
+            </h2>
+          ` : ''}
+          <div class="text-sm sm:text-base text-zinc-300 leading-relaxed space-y-3">
+            ${formatWikiRichText(block.content || '', richOpts)}
+          </div>
+        </section>
+      `;
+    }
+
+    /**
+     * Tạo biểu thức chính quy khớp chính xác từ/cụm từ độc lập (hỗ trợ đầy đủ chữ cái Unicode/tiếng Việt).
+     * Ví dụ: "Hoả" sẽ chỉ khớp với từ độc lập "Hoả" (kể cả khi đứng cạnh dấu câu hoặc ngoặc),
+     * không khớp khi nằm bên trong từ khác như "khoảng", "thoả", "hoả hoạn" (nếu từ khoá chỉ là "hoả").
+     */
+    function buildWholePhraseRegex(escapedPhrase) {
+      return new RegExp(`(?<![\\p{L}\\p{N}_])(${escapedPhrase})(?![\\p{L}\\p{N}_])`, 'giu');
+    }
+
+    function formatWikiRichText(rawText, options = {}) {
+      if (!rawText) return '';
+      const context = options.context || 'article';
+      const inline = Boolean(options.inline);
+
+      // Sử dụng mã đánh dấu dùng ký tự Private Use Area (\uE000 - \uE001) để tránh mọi xung đột regex và không bao giờ hiển thị chữ TK1, TK2
+      const tokens = [];
+      const storeToken = (html) => {
+        const idx = tokens.length;
+        tokens.push(html);
+        return `\uE000${idx}\uE001`;
+      };
+
+      const restoreTokens = (str) => {
+        let out = str;
+        // Khôi phục theo chiều ngược lại (từ token mới nhất đến cũ nhất) để xử lý triệt để các token lồng nhau
+        for (let i = tokens.length - 1; i >= 0; i--) {
+          out = out.split(`\uE000${i}\uE001`).join(tokens[i]);
+        }
+        return out;
+      };
+
+      let text = escapeHTML(rawText);
+
+      // 1. Explicit [[Page Title]] links
+      text = text.replace(/\[\[([^\]]+)\]\]/g, (match, pageTitle) => {
+        const cleanTitle = pageTitle.trim();
+        const foundPage = Object.values(wikiData.pages).find(
+          p => p.title.toLowerCase() === cleanTitle.toLowerCase()
+        );
+        if (foundPage) {
+          return storeToken(`<span onclick="navigateToPage('${foundPage.id}')" class="wiki-link" title="Đi tới trang: ${escapeAttr(foundPage.title)}">${cleanTitle}</span>`);
+        } else {
+          return storeToken(`<span onclick="navigateToMissingPage('${escapeAttr(cleanTitle)}')" class="wiki-link-missing" title="Trang chưa tồn tại - Nhấn để tạo">${cleanTitle}</span>`);
+        }
+      });
+
+      // 2. Spoiler blur ||text||
+      text = text.replace(/\|\|([^|\n]+)\|\|/g, (match, inner) => {
+        return storeToken(`<span onclick="this.classList.toggle('revealed')" class="wiki-spoiler" title="Nhấn để hiện/ẩn nội dung mờ">${inner}</span>`);
+      });
+
+      // 3. Nested color + bold/italic handling (lặp từ trong ra ngoài nếu có thẻ màu lồng nhau)
+      const colorRegex = /\[color=([#a-zA-Z0-9(),.\s%-]+)\]((?:(?!\[color=)[\s\S])*?)\[\/color\]/gi;
+      while (colorRegex.test(text)) {
+        text = text.replace(colorRegex, (match, colorVal, inner) => {
+          const safeColor = colorVal.replace(/[^#a-zA-Z0-9(),.\s%-]/g, '');
+          const processedInner = inner
+            .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-bold">$1</strong>')
+            .replace(/\*([^*]+)\*/g, '<em class="italic">$1</em>');
+          return storeToken(`<span style="color:${safeColor};">${processedInner}</span>`);
+        });
+      }
+
+      // 4. Bold **text** and Italic *text*
+      text = text.replace(/\*\*([^*]+)\*\*/g, (match, inner) => {
+        return storeToken(`<strong class="font-bold text-white">${inner}</strong>`);
+      });
+      text = text.replace(/\*([^*]+)\*/g, (match, inner) => {
+        return storeToken(`<em class="italic">${inner}</em>`);
+      });
+
+      // 5. Shrink text inside parentheses (...)
+      text = text.replace(/\(([^()\n]+)\)/g, (match, inner) => {
+        return storeToken(`<span class="wiki-paren-shrink">(${inner})</span>`);
+      });
+
+      // 6. Auto Keyword Colors (chỉ khớp đúng từ/cụm từ độc lập, không khớp bên trong từ khác)
+      const colorRules = (wikiData.settings?.keywordColors || [])
+        .filter(r => r.phrase && r.phrase.trim())
+        .sort((a, b) => b.phrase.length - a.phrase.length);
+
+      colorRules.forEach(rule => {
+        const escapedPhrase = escapeRegex(escapeHTML(rule.phrase.trim()));
+        const regex = buildWholePhraseRegex(escapedPhrase);
+        const safeColor = (rule.color || '#f4f4f6').replace(/[^#a-zA-Z0-9(),.\s%-]/g, '');
+        text = text.replace(regex, (m) => {
+          return storeToken(`<span style="color:${safeColor};${rule.bold ? 'font-weight:700;' : ''}">${m}</span>`);
+        });
+      });
+
+      // 7. Auto Keyword Icons (chỉ khớp đúng từ/cụm từ độc lập, không khớp bên trong từ khác)
+      const iconRules = (wikiData.settings?.keywordIcons || [])
+        .filter(r => r.phrase && r.phrase.trim() && r.icon && r.icon.trim())
+        .filter(r => r.scope === 'all' || context === 'infobox')
+        .sort((a, b) => b.phrase.length - a.phrase.length);
+
+      iconRules.forEach(rule => {
+        const escapedPhrase = escapeRegex(escapeHTML(rule.phrase.trim()));
+        const regex = buildWholePhraseRegex(escapedPhrase);
+        const iconVal = rule.icon.trim();
+        const isImg = /^(https?:\/\/|data:image\/)/i.test(iconVal);
+        const iconHtml = isImg
+          ? `<img src="${escapeAttr(iconVal)}" alt="" class="inline-block w-4 h-4 object-contain align-text-bottom rounded-xs" />`
+          : `<span class="inline-block align-baseline">${escapeHTML(iconVal)}</span>`;
+
+        text = text.replace(regex, (m) => {
+          const combined = rule.position === 'after'
+            ? `${m} ${iconHtml}`
+            : `${iconHtml} ${m}`;
+          return storeToken(`<span class="inline-flex items-center gap-1">${combined}</span>`);
+        });
+      });
+
+      if (inline) {
+        return restoreTokens(text).replace(/\n/g, '<br/>');
+      }
+
+      // Tách dòng trước khi khôi phục token để các thẻ HTML nhiều dòng không bị xé lẻ
+      const htmlLines = text
+        .split('\n')
+        .map(line => {
+          const trimmed = line.trim();
+          if (!trimmed) return '';
+          if (trimmed.startsWith('• ') || trimmed.startsWith('- ')) {
+            return `<div class="flex items-start gap-2.5 pl-2"><span class="text-zinc-400 font-bold">•</span><span>${trimmed.slice(2)}</span></div>`;
+          }
+          return `<p>${line}</p>`;
+        })
+        .join('');
+
+      return restoreTokens(htmlLines).replace(/\n/g, '<br/>');
+    }
+
+    function escapeRegex(str) {
+      return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+    }
+
+    // Insert link to another page inside current page
+    function openInsertPageLinkModal(pageId) {
+      const page = wikiData.pages[pageId];
+      if (!page) return;
+      const otherPages = Object.values(wikiData.pages).filter(p => p.id !== pageId);
+
+      openModal(`
+        <div class="px-6 py-4 border-b border-[#282830] flex items-center justify-between">
+          <h3 class="font-bold text-lg text-white">🔗 Gắn Liên Kết Tới Trang Khác</h3>
+          <button type="button" onclick="closeModal()" class="text-zinc-400 hover:text-white text-xl">✕</button>
+        </div>
+        <form onsubmit="saveInsertPageLinkForm(event, '${pageId}')" class="p-6 space-y-4 overflow-y-auto">
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Chọn trang đích</label>
+            <select id="link-target-select" onchange="document.getElementById('link-target-custom').value = this.value" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm">
+              <option value="">-- Chọn trang có sẵn --</option>
+              ${otherPages.map(p => `<option value="${escapeAttr(p.title)}">${escapeHTML(p.title)} (${escapeHTML(p.category || 'Trang')})</option>`).join('')}
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Hoặc nhập tên trang đích *</label>
+            <input id="link-target-custom" type="text" required placeholder="VD: Tên nhân vật hoặc trang khác" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Vị trí chèn liên kết</label>
+            <select id="link-insert-target" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm">
+              <option value="summary">Đoạn tóm tắt mở đầu trang</option>
+              ${(page.blocks || []).filter(b => b.type === 'section').map(b => `
+                <option value="block:${b.id}">Mục nội dung: ${escapeHTML(b.heading || 'Không tiêu đề')}</option>
+              `).join('')}
+            </select>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Câu ghi chú đi kèm (Tùy chọn)</label>
+            <input id="link-note-input" type="text" placeholder="VD: Xem thêm hồ sơ chi tiết tại" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm" />
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-[#222228] text-zinc-300 border border-[#34343e]">Hủy</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-zinc-100 hover:bg-white text-zinc-950">✓ Chèn liên kết</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveInsertPageLinkForm(e, pageId) {
+      e.preventDefault();
+      const page = wikiData.pages[pageId];
+      if (!page) return;
+      const targetName = document.getElementById('link-target-custom').value.trim();
+      if (!targetName) return;
+
+      const place = document.getElementById('link-insert-target').value;
+      const note = document.getElementById('link-note-input').value.trim();
+      const snippet = note ? `${note} [[${targetName}]]` : `[[${targetName}]]`;
+
+      if (place === 'summary') {
+        page.summary = page.summary ? `${page.summary}\n${snippet}` : snippet;
+      } else if (place.startsWith('block:')) {
+        const blkId = place.slice(6);
+        const blk = (page.blocks || []).find(b => b.id === blkId);
+        if (blk) {
+          blk.content = blk.content ? `${blk.content}\n${snippet}` : snippet;
+        }
+      } else {
+        page.blocks.push({
+          id: 'blk_' + Date.now(),
+          type: 'section',
+          heading: 'Liên Kết Liên Quan',
+          content: snippet
+        });
+      }
+
+      saveWikiData();
+      closeModal();
+      renderApp();
+      showToast(`Đã gắn liên kết tới "${targetName}"!`, 'success');
+    }
+
+    function renderRichTextToolbar(textareaId) {
+      const quickColors = ['#ef4444', '#f59e0b', '#10b981', '#3b82f6', '#a855f7', '#ec4899', '#e4e4e7'];
+      return `
+        <div class="p-2 rounded-xl bg-[#18181d] border border-[#2e2e36] mb-1.5 space-y-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button type="button" onclick="applyTextFormat('${textareaId}', 'bold')" title="In đậm" class="px-2.5 py-1 rounded-lg bg-[#24242b] hover:bg-[#30303a] text-zinc-100 text-xs font-extrabold border border-[#363640]">B</button>
+            <button type="button" onclick="applyTextFormat('${textareaId}', 'italic')" title="In nghiêng" class="px-2.5 py-1 rounded-lg bg-[#24242b] hover:bg-[#30303a] text-zinc-100 text-xs italic font-serif border border-[#363640]">I</button>
+            <button type="button" onclick="applyTextFormat('${textareaId}', 'upper')" title="Chuyển thành IN HOA" class="px-2.5 py-1 rounded-lg bg-[#24242b] hover:bg-[#30303a] text-zinc-200 text-xs font-semibold border border-[#363640]">AA</button>
+            <button type="button" onclick="applyTextFormat('${textareaId}', 'lower')" title="Chuyển thành chữ thường" class="px-2.5 py-1 rounded-lg bg-[#24242b] hover:bg-[#30303a] text-zinc-200 text-xs font-semibold border border-[#363640]">aa</button>
+            <button type="button" onclick="applyTextFormat('${textareaId}', 'spoiler')" title="Làm mờ văn bản" class="px-2.5 py-1 rounded-lg bg-[#24242b] hover:bg-[#30303a] text-zinc-200 text-xs font-semibold border border-[#363640]">👁️‍🗨️ Làm mờ</button>
+            <button type="button" onclick="toggleFindReplacePanel('${textareaId}')" class="ml-auto px-2.5 py-1 rounded-lg bg-[#24242b] hover:bg-[#30303a] text-zinc-200 text-xs font-semibold border border-[#363640]">
+              🔁 Thay thế từ
+            </button>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 pt-1.5 border-t border-[#26262e]">
+            <span class="text-[11px] text-zinc-400 font-semibold mr-0.5">Màu chữ:</span>
+            ${quickColors.map(hex => `
+              <button
+                type="button"
+                onclick="applyCustomColorToSelection('${textareaId}', '${hex}')"
+                title="Tô màu ${hex}"
+                style="background-color:${hex};"
+                class="w-4 h-4 rounded-full border border-white/25 hover:scale-115 transition-transform shrink-0"
+              ></button>
+            `).join('')}
+            <input type="color" id="color-picker-${textareaId}" value="#f59e0b" oninput="document.getElementById('color-code-${textareaId}').value = this.value" class="w-5 h-5 bg-transparent border-0 cursor-pointer ml-1" title="Bảng chọn màu" />
+            <input type="text" id="color-code-${textareaId}" value="#f59e0b" placeholder="#hex" class="w-20 px-2 py-0.5 rounded bg-[#121215] border border-[#363640] text-[11px] text-zinc-100 font-mono" />
+            <button type="button" onclick="applyTextFormat('${textareaId}', 'color')" class="px-2 py-0.5 rounded-lg bg-[#26262e] hover:bg-[#32323c] border border-[#383842] text-[11px] font-semibold text-zinc-100">Áp dụng màu</button>
+            <button type="button" onclick="clearColorTagsInTextarea('${textareaId}')" title="Xóa thẻ màu" class="px-2 py-0.5 rounded-lg bg-[#1d1d22] hover:bg-[#2a2a32] border border-[#32323b] text-[11px] text-zinc-400 hover:text-zinc-200">✕ Màu</button>
+          </div>
+        </div>
+        <div id="find-replace-panel-${textareaId}" class="hidden p-2.5 rounded-xl bg-[#141418] border border-[#32323b] mb-2 flex flex-wrap items-center gap-2">
+          <input id="fr-find-${textareaId}" type="text" placeholder="Tìm cụm từ..." class="flex-1 min-w-[110px] px-2.5 py-1 rounded-lg bg-[#1e1e24] border border-[#363640] text-zinc-100 text-xs" />
+          <input id="fr-rep-${textareaId}" type="text" placeholder="Thay bằng..." class="flex-1 min-w-[110px] px-2.5 py-1 rounded-lg bg-[#1e1e24] border border-[#363640] text-zinc-100 text-xs" />
+          <button type="button" onclick="runFindAndReplace('${textareaId}')" class="px-3 py-1 rounded-lg bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-bold">Thay tất cả</button>
+        </div>
+      `;
+    }
+
+    function applyCustomColorToSelection(textareaId, hex) {
+      const codeInput = document.getElementById(`color-code-${textareaId}`);
+      const pickerInput = document.getElementById(`color-picker-${textareaId}`);
+      if (codeInput) codeInput.value = hex;
+      if (pickerInput && /^#[0-9a-fA-F]{6}$/.test(hex)) pickerInput.value = hex;
+      applyTextFormat(textareaId, 'color');
+    }
+
+    function clearColorTagsInTextarea(textareaId) {
+      const ta = document.getElementById(textareaId);
+      if (!ta) return;
+      ta.value = ta.value.replace(/\[color=[^\]]+\]|\[\/color\]/gi, '');
+      showToast('Đã xóa các thẻ màu trong văn bản.', 'info');
+    }
+
+    function toggleFindReplacePanel(textareaId) {
+      const panel = document.getElementById(`find-replace-panel-${textareaId}`);
+      if (panel) panel.classList.toggle('hidden');
+    }
+
+    function runFindAndReplace(textareaId) {
+      const ta = document.getElementById(textareaId);
+      const findVal = document.getElementById(`fr-find-${textareaId}`)?.value;
+      const repVal = document.getElementById(`fr-rep-${textareaId}`)?.value ?? '';
+      if (!ta || !findVal) {
+        showToast('Hãy nhập cụm từ cần tìm!', 'info');
+        return;
+      }
+      const parts = ta.value.split(findVal);
+      const count = parts.length - 1;
+      if (count <= 0) {
+        showToast('Không tìm thấy cụm từ này trong khung nhập.', 'info');
+        return;
+      }
+      ta.value = parts.join(repVal);
+      showToast(`Đã thay thế ${count} vị trí!`, 'success');
+    }
+
+    function applyTextFormat(textareaId, mode) {
+      const ta = document.getElementById(textareaId);
+      if (!ta) return;
+      const start = ta.selectionStart;
+      const end = ta.selectionEnd;
+      const selected = ta.value.substring(start, end);
+      const sample = selected || 'văn bản';
+
+      let replacement = sample;
+      if (mode === 'bold') replacement = `**${sample}**`;
+      else if (mode === 'italic') replacement = `*${sample}*`;
+      else if (mode === 'upper') replacement = sample.toUpperCase();
+      else if (mode === 'lower') replacement = sample.toLowerCase();
+      else if (mode === 'spoiler') replacement = `||${sample}||`;
+      else if (mode === 'color') {
+        const customCode = document.getElementById(`color-code-${textareaId}`)?.value?.trim();
+        const pickerVal = document.getElementById(`color-picker-${textareaId}`)?.value || '#f59e0b';
+        const chosenColor = customCode || pickerVal;
+        replacement = `[color=${chosenColor}]${sample}[/color]`;
+      }
+
+      ta.value = ta.value.substring(0, start) + replacement + ta.value.substring(end);
+      ta.focus();
+      ta.setSelectionRange(start, start + replacement.length);
+    }
+
+    let tempKeywordIcons = [];
+    let tempKeywordColors = [];
+
+    function openKeywordSettingsModal() {
+      tempKeywordIcons = JSON.parse(JSON.stringify(wikiData.settings?.keywordIcons || []));
+      tempKeywordColors = JSON.parse(JSON.stringify(wikiData.settings?.keywordColors || []));
+
+      openModal(`
+        <div class="px-6 py-4 border-b border-[#282830] flex items-center justify-between">
+          <div>
+            <h3 class="font-bold text-lg text-white">🏷️ Cài đặt Icon & Màu sắc Từ khóa Tự động</h3>
+            <p class="text-xs text-zinc-400">Chỉ tự động gắn icon hoặc đổi màu khi từ khóa được gõ thành một từ độc lập (không ảnh hưởng khi nằm trong từ khác)</p>
+          </div>
+          <button type="button" onclick="closeModal()" class="text-zinc-400 hover:text-white text-xl">✕</button>
+        </div>
+        <form onsubmit="saveKeywordSettingsForm(event)" class="p-6 space-y-6 overflow-y-auto">
+          <div class="space-y-3">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-100">1. Gắn Icon cạnh cụm từ</h4>
+                <p class="text-[11px] text-zinc-400">Chọn biểu tượng emoji hoặc tải icon nhỏ để hiển thị trước/sau cụm từ độc lập</p>
+              </div>
+              <button type="button" onclick="addTempKeywordIcon()" class="px-3 py-1.5 rounded-xl bg-zinc-100 hover:bg-white text-zinc-950 text-xs font-bold shrink-0">
+                + Thêm Icon từ khóa
+              </button>
+            </div>
+            <div id="kw-icons-list" class="space-y-2.5"></div>
+          </div>
+
+          <div class="space-y-3 pt-4 border-t border-[#282830]">
+            <div class="flex items-center justify-between">
+              <div>
+                <h4 class="text-xs font-bold uppercase tracking-wider text-zinc-100">2. Cụm từ tự động đổi màu khi gõ ra</h4>
+                <p class="text-[11px] text-zinc-400">Chỉ đổi màu khi xuất hiện đúng từ/cụm từ độc lập (VD: "Hoả" đổi màu, "khoảng" giữ nguyên)</p>
+              </div>
+              <button type="button" onclick="addTempKeywordColor()" class="px-3 py-1.5 rounded-xl bg-[#26262e] hover:bg-[#32323c] border border-[#3a3a45] text-zinc-100 text-xs font-bold shrink-0">
+                + Thêm Màu từ khóa
+              </button>
+            </div>
+            <div id="kw-colors-list" class="space-y-2"></div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-3 border-t border-[#282830]">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-[#222228] text-zinc-300 border border-[#34343e]">Hủy</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-zinc-100 hover:bg-white text-zinc-950">Lưu cài đặt</button>
+          </div>
+        </form>
+      `);
+      renderTempKeywordLists();
+    }
+
+    function renderTempKeywordLists() {
+      const iconsEl = document.getElementById('kw-icons-list');
+      if (iconsEl) {
+        iconsEl.innerHTML = tempKeywordIcons.length === 0
+          ? `<p class="text-xs text-zinc-500 italic p-3 rounded-xl bg-[#1b1b20] border border-dashed border-[#2e2e36]">Chưa có quy tắc icon nào. Nhấn "+ Thêm Icon từ khóa" để tạo.</p>`
+          : tempKeywordIcons.map((item, idx) => `
+            <div class="p-3 rounded-xl bg-[#1b1b20] border border-[#2e2e36] space-y-2">
+              <div class="grid grid-cols-1 sm:grid-cols-12 gap-2 items-center">
+                <div class="sm:col-span-5">
+                  <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-0.5">Cụm từ nhận diện</label>
+                  <input type="text" placeholder="VD: Hệ Hỏa, Cấp S..." value="${escapeAttr(item.phrase)}" onchange="tempKeywordIcons[${idx}].phrase = this.value" class="w-full px-2.5 py-1.5 rounded-lg bg-[#121215] border border-[#363640] text-zinc-100 text-xs" />
+                </div>
+                <div class="sm:col-span-4">
+                  <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-0.5">Icon / URL ảnh nhỏ</label>
+                  <div class="flex gap-1">
+                    <input type="text" placeholder="🔥 hoặc URL" value="${escapeAttr(item.icon)}" onchange="tempKeywordIcons[${idx}].icon = this.value" class="w-full px-2.5 py-1.5 rounded-lg bg-[#121215] border border-[#363640] text-zinc-100 text-xs" />
+                    <label class="px-2 py-1.5 rounded-lg bg-[#26262e] border border-[#383842] text-zinc-200 text-xs cursor-pointer shrink-0" title="Tải ảnh icon">
+                      📁
+                      <input type="file" accept="image/*" onchange="handleKwIconUpload(event, ${idx})" class="hidden" />
+                    </label>
+                  </div>
+                </div>
+                <div class="sm:col-span-3 flex items-end gap-1.5">
+                  <div class="flex-1">
+                    <label class="block text-[10px] font-bold uppercase text-zinc-500 mb-0.5">Vị trí</label>
+                    <select onchange="tempKeywordIcons[${idx}].position = this.value" class="w-full px-2 py-1.5 rounded-lg bg-[#121215] border border-[#363640] text-zinc-100 text-xs">
+                      <option value="before" ${item.position === 'before' ? 'selected' : ''}>Hiện trước</option>
+                      <option value="after" ${item.position === 'after' ? 'selected' : ''}>Hiện sau</option>
+                    </select>
+                  </div>
+                  <button type="button" onclick="tempKeywordIcons.splice(${idx}, 1); renderTempKeywordLists();" class="p-1.5 rounded-lg text-rose-400 hover:bg-rose-950/40 text-xs font-bold">✕</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-3 text-[11px] text-zinc-400">
+                <span>Phạm vi áp dụng:</span>
+                <label class="inline-flex items-center gap-1 cursor-pointer">
+                  <input type="radio" name="kw-scope-${idx}" value="infobox" ${item.scope !== 'all' ? 'checked' : ''} onchange="tempKeywordIcons[${idx}].scope = 'infobox'" class="accent-zinc-200" />
+                  <span>Chỉ bảng Infobox</span>
+                </label>
+                <label class="inline-flex items-center gap-1 cursor-pointer">
+                  <input type="radio" name="kw-scope-${idx}" value="all" ${item.scope === 'all' ? 'checked' : ''} onchange="tempKeywordIcons[${idx}].scope = 'all'" class="accent-zinc-200" />
+                  <span>Cả Infobox & Nội dung</span>
+                </label>
+              </div>
+            </div>
+          `).join('');
+      }
+
+      const colorsEl = document.getElementById('kw-colors-list');
+      if (colorsEl) {
+        colorsEl.innerHTML = tempKeywordColors.length === 0
+          ? `<p class="text-xs text-zinc-500 italic p-3 rounded-xl bg-[#1b1b20] border border-dashed border-[#2e2e36]">Chưa có quy tắc đổi màu từ khóa nào.</p>`
+          : tempKeywordColors.map((item, idx) => `
+            <div class="p-2.5 rounded-xl bg-[#1b1b20] border border-[#2e2e36] flex flex-wrap items-center gap-2">
+              <input type="text" placeholder="Cụm từ tự đổi màu..." value="${escapeAttr(item.phrase)}" onchange="tempKeywordColors[${idx}].phrase = this.value" class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg bg-[#121215] border border-[#363640] text-zinc-100 text-xs" />
+              <div class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-[#121215] border border-[#363640]">
+                <input type="color" value="${escapeAttr(item.color || '#f59e0b')}" onchange="tempKeywordColors[${idx}].color = this.value" class="w-5 h-5 bg-transparent border-0 cursor-pointer" />
+                <span class="text-[11px] text-zinc-300 font-mono">${escapeHTML(item.color || '#f59e0b')}</span>
+              </div>
+              <label class="inline-flex items-center gap-1 text-xs text-zinc-300 cursor-pointer px-2">
+                <input type="checkbox" ${item.bold ? 'checked' : ''} onchange="tempKeywordColors[${idx}].bold = this.checked" class="accent-zinc-200" />
+                <span>In đậm</span>
+              </label>
+              <button type="button" onclick="tempKeywordColors.splice(${idx}, 1); renderTempKeywordLists();" class="p-1.5 text-rose-400 hover:text-rose-300 text-xs font-bold">✕</button>
+            </div>
+          `).join('');
+      }
+    }
+
+    function addTempKeywordIcon() {
+      tempKeywordIcons.push({
+        id: 'kwi_' + Date.now(),
+        phrase: '',
+        icon: '✦',
+        position: 'before',
+        scope: 'infobox'
+      });
+      renderTempKeywordLists();
+    }
+
+    function addTempKeywordColor() {
+      tempKeywordColors.push({
+        id: 'kwc_' + Date.now(),
+        phrase: '',
+        color: '#f59e0b',
+        bold: true
+      });
+      renderTempKeywordLists();
+    }
+
+    function handleKwIconUpload(event, idx) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      compressImageFile(file, 64, (dataUrl) => {
+        tempKeywordIcons[idx].icon = dataUrl;
+        renderTempKeywordLists();
+        showToast('Đã tải icon nhỏ lên!', 'success');
+      });
+    }
+
+    function saveKeywordSettingsForm(e) {
+      e.preventDefault();
+      wikiData.settings.keywordIcons = tempKeywordIcons.filter(r => r.phrase.trim() !== '' && r.icon.trim() !== '');
+      wikiData.settings.keywordColors = tempKeywordColors.filter(r => r.phrase.trim() !== '');
+      saveWikiData();
+      closeModal();
+      renderApp();
+      showToast('Đã lưu cài đặt Từ khóa & Icon!', 'success');
+    }
+
+    let cropperState = {
+      img: null,
+      aspect: 'free',
+      crop: { x: 0.1, y: 0.1, w: 0.8, h: 0.8 },
+      dragMode: null,
+      startX: 0,
+      startY: 0,
+      startCrop: null,
+      onComplete: null
+    };
+
+    function openImageCropperFromSource(srcUrl, onComplete) {
+      if (!srcUrl || !srcUrl.trim()) {
+        showToast('Vui lòng nhập link ảnh hoặc tải ảnh lên trước khi cắt!', 'info');
+        return;
+      }
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = function() {
+        cropperState.img = img;
+        cropperState.aspect = 'free';
+        cropperState.crop = { x: 0.1, y: 0.1, w: 0.8, h: 0.8 };
+        cropperState.onComplete = onComplete;
+        document.getElementById('cropper-backdrop').classList.remove('hidden');
+        updateCropAspectButtons();
+        drawCropperCanvas();
+      };
+      img.onerror = function() {
+        showToast('Không thể cắt ảnh từ link ngoài do chặn bảo mật CORS. Hãy tải ảnh trực tiếp từ máy để cắt!', 'error');
+      };
+      img.src = srcUrl;
+    }
+
+    function closeCropperModal() {
+      document.getElementById('cropper-backdrop').classList.add('hidden');
+      cropperState.img = null;
+    }
+
+    function setCropAspect(aspect) {
+      cropperState.aspect = aspect;
+      updateCropAspectButtons();
+      if (cropperState.img && aspect !== 'free') {
+        const [aw, ah] = aspect.split(':').map(Number);
+        const targetRatio = aw / ah;
+        const imgRatio = cropperState.img.width / cropperState.img.height;
+        let w = 0.75;
+        let h = (w * imgRatio) / targetRatio;
+        if (h > 0.85) {
+          h = 0.85;
+          w = (h * targetRatio) / imgRatio;
+        }
+        cropperState.crop = {
+          x: Math.max(0, (1 - w) / 2),
+          y: Math.max(0, (1 - h) / 2),
+          w: Math.min(1, w),
+          h: Math.min(1, h)
+        };
+      }
+      drawCropperCanvas();
+    }
+
+    function updateCropAspectButtons() {
+      ['free', '1:1', '3:4', '16:9'].forEach(key => {
+        const btn = document.getElementById(`crop-aspect-${key}`);
+        if (!btn) return;
+        btn.className = key === cropperState.aspect
+          ? 'px-2.5 py-1 rounded-lg bg-zinc-100 text-zinc-950 font-semibold'
+          : 'px-2.5 py-1 rounded-lg bg-[#24242b] text-zinc-300 border border-[#34343e]';
+      });
+    }
+
+    function drawCropperCanvas() {
+      const canvas = document.getElementById('cropper-canvas');
+      const img = cropperState.img;
+      if (!canvas || !img) return;
+
+      const maxW = 580;
+      const maxH = 380;
+      const scale = Math.min(maxW / img.width, maxH / img.height, 1);
+      canvas.width = Math.round(img.width * scale);
+      canvas.height = Math.round(img.height * scale);
+
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+
+      ctx.fillStyle = 'rgba(0, 0, 0, 0.62)';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      const cx = cropperState.crop.x * canvas.width;
+      const cy = cropperState.crop.y * canvas.height;
+      const cw = cropperState.crop.w * canvas.width;
+      const ch = cropperState.crop.h * canvas.height;
+
+      ctx.drawImage(
+        img,
+        cropperState.crop.x * img.width,
+        cropperState.crop.y * img.height,
+        cropperState.crop.w * img.width,
+        cropperState.crop.h * img.height,
+        cx, cy, cw, ch
+      );
+
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(cx, cy, cw, ch);
+
+      const hs = 8;
+      ctx.fillStyle = '#ffffff';
+      [
+        [cx, cy],
+        [cx + cw, cy],
+        [cx, cy + ch],
+        [cx + cw, cy + ch]
+      ].forEach(([hx, hy]) => {
+        ctx.fillRect(hx - hs / 2, hy - hs / 2, hs, hs);
+      });
+    }
+
+    function getCanvasPointerPos(e, canvas) {
+      const rect = canvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) / rect.width,
+        y: (clientY - rect.top) / rect.height
+      };
+    }
+
+    function initCropperEvents() {
+      const canvas = document.getElementById('cropper-canvas');
+      if (!canvas) return;
+
+      const onDown = (e) => {
+        if (!cropperState.img) return;
+        e.preventDefault();
+        const pos = getCanvasPointerPos(e, canvas);
+        const c = cropperState.crop;
+        const tol = 0.045;
+
+        if (Math.abs(pos.x - c.x) < tol && Math.abs(pos.y - c.y) < tol) cropperState.dragMode = 'nw';
+        else if (Math.abs(pos.x - (c.x + c.w)) < tol && Math.abs(pos.y - c.y) < tol) cropperState.dragMode = 'ne';
+        else if (Math.abs(pos.x - c.x) < tol && Math.abs(pos.y - (c.y + c.h)) < tol) cropperState.dragMode = 'sw';
+        else if (Math.abs(pos.x - (c.x + c.w)) < tol && Math.abs(pos.y - (c.y + c.h)) < tol) cropperState.dragMode = 'se';
+        else if (pos.x >= c.x && pos.x <= c.x + c.w && pos.y >= c.y && pos.y <= c.y + c.h) cropperState.dragMode = 'move';
+        else return;
+
+        cropperState.startX = pos.x;
+        cropperState.startY = pos.y;
+        cropperState.startCrop = { ...c };
+      };
+
+      const onMove = (e) => {
+        if (!cropperState.dragMode || !cropperState.img) return;
+        e.preventDefault();
+        const pos = getCanvasPointerPos(e, canvas);
+        const dx = pos.x - cropperState.startX;
+        const dy = pos.y - cropperState.startY;
+        const sc = cropperState.startCrop;
+        const minSize = 0.08;
+
+        if (cropperState.dragMode === 'move') {
+          cropperState.crop.x = Math.max(0, Math.min(1 - sc.w, sc.x + dx));
+          cropperState.crop.y = Math.max(0, Math.min(1 - sc.h, sc.y + dy));
+        } else {
+          let nx = sc.x, ny = sc.y, nw = sc.w, nh = sc.h;
+          if (cropperState.dragMode.includes('e')) nw = Math.max(minSize, Math.min(1 - sc.x, sc.w + dx));
+          if (cropperState.dragMode.includes('s')) nh = Math.max(minSize, Math.min(1 - sc.y, sc.h + dy));
+          if (cropperState.dragMode.includes('w')) {
+            const maxDx = sc.w - minSize;
+            const clampedDx = Math.max(-sc.x, Math.min(maxDx, dx));
+            nx = sc.x + clampedDx;
+            nw = sc.w - clampedDx;
+          }
+          if (cropperState.dragMode.includes('n')) {
+            const maxDy = sc.h - minSize;
+            const clampedDy = Math.max(-sc.y, Math.min(maxDy, dy));
+            ny = sc.y + clampedDy;
+            nh = sc.h - clampedDy;
+          }
+
+          if (cropperState.aspect !== 'free') {
+            const [aw, ah] = cropperState.aspect.split(':').map(Number);
+            const targetRatio = aw / ah;
+            const imgRatio = cropperState.img.width / cropperState.img.height;
+            nh = (nw * imgRatio) / targetRatio;
+            if (ny + nh > 1) {
+              nh = 1 - ny;
+              nw = (nh * targetRatio) / imgRatio;
+            }
+          }
+          cropperState.crop = { x: nx, y: ny, w: nw, h: nh };
+        }
+        drawCropperCanvas();
+      };
+
+      const onUp = () => {
+        cropperState.dragMode = null;
+      };
+
+      canvas.addEventListener('mousedown', onDown);
+      window.addEventListener('mousemove', onMove);
+      window.addEventListener('mouseup', onUp);
+      canvas.addEventListener('touchstart', onDown, { passive: false });
+      window.addEventListener('touchmove', onMove, { passive: false });
+      window.addEventListener('touchend', onUp);
+    }
+
+    function applyCropImage() {
+      const img = cropperState.img;
+      if (!img) return;
+      const sx = Math.round(cropperState.crop.x * img.width);
+      const sy = Math.round(cropperState.crop.y * img.height);
+      const sw = Math.max(10, Math.round(cropperState.crop.w * img.width));
+      const sh = Math.max(10, Math.round(cropperState.crop.h * img.height));
+
+      const outCanvas = document.createElement('canvas');
+      const maxDim = 800;
+      const scale = Math.min(maxDim / sw, maxDim / sh, 1);
+      outCanvas.width = Math.round(sw * scale);
+      outCanvas.height = Math.round(sh * scale);
+
+      const ctx = outCanvas.getContext('2d');
+      ctx.drawImage(img, sx, sy, sw, sh, 0, 0, outCanvas.width, outCanvas.height);
+      const dataUrl = outCanvas.toDataURL('image/jpeg', 0.86);
+
+      if (typeof cropperState.onComplete === 'function') {
+        cropperState.onComplete(dataUrl);
+      }
+      closeCropperModal();
+      showToast('Đã cắt ảnh thành công!', 'success');
+    }
+
+    function togglePageEditMode() {
+      pageEditMode = !pageEditMode;
+      renderApp();
+    }
+
+    function moveBlockStep(pageId, blockId, dir) {
+      const page = wikiData.pages[pageId];
+      if (!page) return;
+      const idx = page.blocks.findIndex(b => b.id === blockId);
+      if (idx === -1) return;
+      const newIdx = idx + dir;
+      if (newIdx < 0 || newIdx >= page.blocks.length) return;
+      const [moved] = page.blocks.splice(idx, 1);
+      page.blocks.splice(newIdx, 0, moved);
+      saveWikiData();
+      renderApp();
+    }
+
+    function deleteBlock(pageId, blockId) {
+      openConfirmModal('Xóa khối nội dung này?', 'Bạn có chắc chắn muốn xóa phần nội dung này khỏi bài viết không?', () => {
+        const page = wikiData.pages[pageId];
+        if (!page) return;
+        page.blocks = page.blocks.filter(b => b.id !== blockId);
+        saveWikiData();
+        renderApp();
+        showToast('Đã xóa khối nội dung.', 'info');
+      });
+    }
+
+    function deleteWikiPage(pageId) {
+      const page = wikiData.pages[pageId];
+      if (!page) return;
+      openConfirmModal(
+        `Xóa trang "${page.title}"?`,
+        'Trang này sẽ bị xóa vĩnh viễn. Các nút trên Trang chủ trỏ tới trang này sẽ tự động chuyển sang trạng thái "Trang chưa tạo".',
+        () => {
+          delete wikiData.pages[pageId];
+          wikiData.home.boxes.forEach(box => {
+            box.items.forEach(item => {
+              if (item.linkMode === 'page' && item.targetPageId === pageId) {
+                item.linkMode = 'missing';
+                item.missingTitle = page.title;
+                item.targetPageId = '';
+              }
+            });
+          });
+          saveWikiData();
+          navigateHome();
+          showToast(`Đã xóa trang "${page.title}".`, 'info');
+        }
+      );
+    }
+
+    function openModal(htmlContent) {
+      const backdrop = document.getElementById('modal-backdrop');
+      const box = document.getElementById('modal-box');
+      box.innerHTML = htmlContent;
+      backdrop.classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.add('hidden');
+    }
+
+    function openConfirmModal(title, message, onConfirm) {
+      openModal(`
+        <div class="p-6 space-y-4">
+          <h3 class="text-lg font-bold text-white">${escapeHTML(title)}</h3>
+          <p class="text-sm text-zinc-400 leading-relaxed">${escapeHTML(message)}</p>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-[#222228] hover:bg-[#2c2c34] text-zinc-200 border border-[#34343e]">Hủy</button>
+            <button type="button" id="modal-confirm-btn" class="px-4 py-2 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white">Xác nhận</button>
+          </div>
+        </div>
+      `);
+      document.getElementById('modal-confirm-btn').onclick = () => {
+        closeModal();
+        onConfirm();
+      };
+    }
+
+    function openEditIntroModal() {
+      const { home } = wikiData;
+      openModal(`
+        <div class="px-6 py-4 border-b border-[#282830] flex items-center justify-between">
+          <h3 class="font-bold text-lg text-white">Chỉnh sửa Tiêu đề & Giới thiệu Wiki</h3>
+          <button type="button" onclick="closeModal()" class="text-zinc-400 hover:text-white text-xl">✕</button>
+        </div>
+        <form onsubmit="saveIntroForm(event)" class="p-6 space-y-4 overflow-y-auto">
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Tên trang Wiki *</label>
+            <input id="intro-title" type="text" required value="${escapeAttr(home.title)}" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm focus:border-zinc-400 outline-none" />
+          </div>
+          <div class="flex items-center justify-between p-3.5 rounded-xl bg-[#1c1c22] border border-[#2c2c35]">
+            <div>
+              <p class="text-sm font-semibold text-zinc-100">Hiển thị khung giới thiệu trên Trang chủ</p>
+              <p class="text-xs text-zinc-400">Tắt đi nếu bạn chỉ muốn hiện các Box danh mục</p>
+            </div>
+            <input id="intro-show" type="checkbox" ${home.showIntro ? 'checked' : ''} class="w-5 h-5 accent-zinc-200 rounded cursor-pointer" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Ảnh Banner đầu trang (Tùy chọn)</label>
+            <div class="flex gap-2">
+              <input id="intro-banner" type="text" placeholder="Dán URL ảnh banner hoặc tải từ máy..." value="${escapeAttr(home.bannerImage || '')}" class="flex-1 px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm focus:border-zinc-400 outline-none" />
+              <label class="px-3 py-2 rounded-xl bg-[#26262e] hover:bg-[#30303a] border border-[#383842] text-zinc-200 text-xs font-semibold cursor-pointer flex items-center shrink-0">
+                📁 Tải ảnh
+                <input type="file" accept="image/*" onchange="handleLocalImageUpload(event, 'intro-banner', 1100)" class="hidden" />
+              </label>
+            </div>
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Mô tả ngắn (Phụ đề)</label>
+            <input id="intro-subtitle" type="text" value="${escapeAttr(home.subtitle || '')}" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm focus:border-zinc-400 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Nội dung giới thiệu</label>
+            <textarea id="intro-text" rows="4" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm focus:border-zinc-400 outline-none">${escapeHTML(home.introText || '')}</textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-[#222228] text-zinc-300 border border-[#34343e]">Hủy</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-zinc-100 hover:bg-white text-zinc-950">Lưu giới thiệu</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveIntroForm(e) {
+      e.preventDefault();
+      wikiData.home.title = document.getElementById('intro-title').value.trim() || 'Kho Lưu Trữ Wiki';
+      wikiData.home.showIntro = document.getElementById('intro-show').checked;
+      wikiData.home.bannerImage = document.getElementById('intro-banner').value.trim();
+      wikiData.home.subtitle = document.getElementById('intro-subtitle').value.trim();
+      wikiData.home.introText = document.getElementById('intro-text').value.trim();
+      saveWikiData();
+      closeModal();
+      renderApp();
+      showToast('Đã cập nhật phần giới thiệu!', 'success');
+    }
+
+    function openBoxModal(boxId = null) {
+      const box = boxId ? wikiData.home.boxes.find(b => b.id === boxId) : null;
+      const shades = [
+        { id: 'obsidian', label: 'Đen Than (Obsidian)' },
+        { id: 'charcoal', label: 'Xám Đậm (Charcoal)' },
+        { id: 'slate', label: 'Xám Bạc Tối (Slate)' }
+      ];
+      const boxTypes = [
+        { id: 'standard', label: 'Mục thường (Tự do)' },
+        { id: 'character', label: '👤 Nhân vật (Có ô tìm kiếm)' },
+        { id: 'faction', label: '🏴 Phe phái (Tự gom nhân vật + Tìm kiếm)' }
+      ];
+
+      openModal(`
+        <div class="px-6 py-4 border-b border-[#282830] flex items-center justify-between">
+          <h3 class="font-bold text-lg text-white">${box ? 'Chỉnh sửa Box Mục Lớn' : 'Tạo Box Mục Lớn Mới'}</h3>
+          <button type="button" onclick="closeModal()" class="text-zinc-400 hover:text-white text-xl">✕</button>
+        </div>
+        <form onsubmit="saveBoxForm(event, '${boxId || ''}')" class="p-6 space-y-4 overflow-y-auto">
+          <div class="grid grid-cols-4 gap-3">
+            <div class="col-span-1">
+              <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Ký hiệu</label>
+              <input id="box-icon" type="text" value="${escapeAttr(box ? box.icon : '📁')}" class="w-full px-3 py-2 text-center text-lg rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100" />
+            </div>
+            <div class="col-span-3">
+              <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Tên Box Mục Lớn *</label>
+              <input id="box-title" type="text" required placeholder="VD: Nhân vật, Phe phái, Hiện vật..." value="${escapeAttr(box ? box.title : '')}" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm focus:border-zinc-400 outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Phân loại mục</label>
+            <select id="box-type" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm">
+              ${boxTypes.map(t => `<option value="${t.id}" ${(box?.boxType || 'standard') === t.id ? 'selected' : ''}>${t.label}</option>`).join('')}
+            </select>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Sắc độ nền Box</label>
+              <select id="box-shade" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm">
+                ${shades.map(s => `<option value="${s.id}" ${(box?.shade || 'obsidian') === s.id ? 'selected' : ''}>${s.label}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Căn chỉnh độ rộng lưới</label>
+              <select id="box-span" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm">
+                <option value="2" ${(box?.colSpan || 2) === 2 ? 'selected' : ''}>Rộng toàn hàng (2 Cột)</option>
+                <option value="1" ${(box?.colSpan || 2) === 1 ? 'selected' : ''}>Nửa hàng (1 Cột)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-[#222228] text-zinc-300 border border-[#34343e]">Hủy</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-zinc-100 hover:bg-white text-zinc-950">
+              ${box ? 'Lưu thay đổi' : 'Tạo Box'}
+            </button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveBoxForm(e, boxId) {
+      e.preventDefault();
+      const icon = document.getElementById('box-icon').value.trim() || '📁';
+      const title = document.getElementById('box-title').value.trim();
+      const boxType = document.getElementById('box-type')?.value || 'standard';
+      const shade = document.getElementById('box-shade').value;
+      const colSpan = parseInt(document.getElementById('box-span').value, 10) || 2;
+
+      if (boxId) {
+        const box = wikiData.home.boxes.find(b => b.id === boxId);
+        if (box) {
+          box.icon = icon;
+          box.title = title;
+          box.boxType = boxType;
+          box.shade = shade;
+          box.colSpan = colSpan;
+        }
+      } else {
+        wikiData.home.boxes.push({
+          id: 'box_' + Date.now(),
+          title,
+          icon,
+          boxType,
+          shade,
+          colSpan,
+          items: []
+        });
+      }
+      saveWikiData();
+      closeModal();
+      renderApp();
+      showToast(boxId ? 'Đã cập nhật Box!' : 'Đã thêm Box mục lớn mới!', 'success');
+    }
+
+    function deleteBox(boxId) {
+      const box = wikiData.home.boxes.find(b => b.id === boxId);
+      if (!box) return;
+      openConfirmModal(
+        `Xóa Box "${box.title}"?`,
+        'Toàn bộ các thẻ mục nhỏ bên trong Box này sẽ bị xóa khỏi Trang chủ.',
+        () => {
+          wikiData.home.boxes = wikiData.home.boxes.filter(b => b.id !== boxId);
+          saveWikiData();
+          renderApp();
+          showToast('Đã xóa Box mục lớn.', 'info');
+        }
+      );
+    }
+
+    function openSubItemModal(boxId, itemId = null) {
+      const box = wikiData.home.boxes.find(b => b.id === boxId);
+      if (!box) return;
+      const item = itemId ? box.items.find(i => i.id === itemId) : null;
+      const allPages = Object.values(wikiData.pages);
+      const currentMode = item ? item.linkMode : (allPages.length > 0 ? 'page' : 'missing');
+      const curImgSize = parseInt(item?.imageSize, 10) || 48;
+      const curImgFit = item?.imageFit || 'cover';
+      const isFactionBox = (box.boxType || 'standard') === 'faction';
+      const factionNames = getAllFactionNames();
+
+      openModal(`
+        <div class="px-6 py-4 border-b border-[#282830] flex items-center justify-between">
+          <h3 class="font-bold text-lg text-white">${item ? 'Chỉnh sửa Mục Nhỏ' : `Thêm Mục Nhỏ vào "${escapeHTML(box.title)}"`}</h3>
+          <button type="button" onclick="closeModal()" class="text-zinc-400 hover:text-white text-xl">✕</button>
+        </div>
+        <form onsubmit="saveSubItemForm(event, '${boxId}', '${itemId || ''}')" class="p-6 space-y-4 overflow-y-auto">
+          <div class="grid grid-cols-4 gap-3">
+            <div class="col-span-1">
+              <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Mã / Icon</label>
+              <input id="sub-icon" type="text" value="${escapeAttr(item ? item.icon : (isFactionBox ? '🏴' : '01'))}" class="w-full px-3 py-2 text-center text-sm font-bold rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100" />
+            </div>
+            <div class="col-span-3">
+              <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Tên hiển thị *</label>
+              <input id="sub-label" type="text" required value="${escapeAttr(item ? item.label : '')}" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm focus:border-zinc-400 outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Mô tả ngắn / Vai trò</label>
+            <input id="sub-sublabel" type="text" value="${escapeAttr(item ? item.sublabel : '')}" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm focus:border-zinc-400 outline-none" />
+          </div>
+
+          ${!isFactionBox ? `
+            <div class="p-3.5 rounded-2xl bg-[#1b1b20] border border-[#2e2e36] space-y-2">
+              <label class="block text-xs font-bold uppercase text-zinc-200">🏴 Phân loại Phe phái của nhân vật/mục này</label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <select onchange="if(this.value) document.getElementById('sub-faction').value = this.value;" class="px-3 py-2 rounded-xl border border-[#363640] bg-[#121215] text-zinc-100 text-xs">
+                  <option value="">-- Chọn phe phái có sẵn --</option>
+                  ${factionNames.map(fn => `<option value="${escapeAttr(fn)}" ${(item?.factionName || '').toLowerCase() === fn.toLowerCase() ? 'selected' : ''}>${escapeHTML(fn)}</option>`).join('')}
+                </select>
+                <input id="sub-faction" type="text" placeholder="Hoặc nhập tên phe phái..." value="${escapeAttr(item?.factionName || '')}" class="px-3 py-2 rounded-xl border border-[#363640] bg-[#121215] text-zinc-100 text-xs" />
+              </div>
+              <p class="text-[11px] text-zinc-400">Nhân vật sẽ tự động được xếp vào mục Phe phái tương ứng và hiển thị ảnh + tên bên dưới phe phái đó.</p>
+            </div>
+          ` : ''}
+
+          <div class="p-3.5 rounded-2xl bg-[#1b1b20] border border-[#2e2e36] space-y-3">
+            <label class="block text-xs font-bold uppercase text-zinc-300">🖼️ Ảnh đại diện / Icon</label>
+            <div class="flex flex-wrap gap-2">
+              <input id="sub-image" type="text" placeholder="Dán link ảnh hoặc tải ảnh từ máy..." value="${escapeAttr(item ? item.image : '')}" class="flex-1 min-w-[160px] px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#121215] text-zinc-100 text-sm focus:border-zinc-400 outline-none" />
+              <label class="px-3 py-2 rounded-xl bg-[#26262e] hover:bg-[#30303a] border border-[#383842] text-zinc-200 text-xs font-semibold cursor-pointer flex items-center shrink-0">
+                📁 Tải ảnh
+                <input type="file" accept="image/*" onchange="handleLocalImageUpload(event, 'sub-image', 400)" class="hidden" />
+              </label>
+              <button type="button" onclick="openImageCropperFromSource(document.getElementById('sub-image').value, (cropped) => { document.getElementById('sub-image').value = cropped; })" class="px-3 py-2 rounded-xl bg-[#26262e] hover:bg-[#30303a] border border-[#383842] text-zinc-200 text-xs font-semibold shrink-0">
+                ✂️ Cắt ảnh
+              </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+              <div>
+                <div class="flex justify-between text-xs text-zinc-400 mb-1">
+                  <span>Kích thước hiển thị:</span>
+                  <span id="sub-img-size-val" class="font-bold text-zinc-200">${curImgSize}px</span>
+                </div>
+                <input id="sub-image-size" type="range" min="32" max="112" step="4" value="${curImgSize}" oninput="document.getElementById('sub-img-size-val').textContent = this.value + 'px'" class="w-full accent-zinc-200 cursor-pointer" />
+              </div>
+              <div>
+                <label class="block text-xs text-zinc-400 mb-1">Kiểu lấp khung ảnh:</label>
+                <select id="sub-image-fit" class="w-full px-2.5 py-1.5 rounded-lg border border-[#363640] bg-[#121215] text-zinc-100 text-xs">
+                  <option value="cover" ${curImgFit === 'cover' ? 'selected' : ''}>Lấp đầy khung (Cover)</option>
+                  <option value="contain" ${curImgFit === 'contain' ? 'selected' : ''}>Hiển thị toàn bộ ảnh (Contain)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="p-4 rounded-2xl bg-[#1b1b20] border border-[#2e2e36] space-y-3">
+            <label class="block text-xs font-bold uppercase text-zinc-200">🔗 Thiết lập đích đến khi nhấn vào nút</label>
+
+            <div class="space-y-2 text-sm">
+              <label class="flex items-start gap-2.5 p-2 rounded-xl hover:bg-[#24242b] cursor-pointer transition-colors">
+                <input type="radio" name="linkMode" value="page" ${currentMode === 'page' ? 'checked' : ''} onchange="updateSubItemLinkUI()" class="mt-1 accent-zinc-200" />
+                <div>
+                  <span class="font-semibold text-zinc-100 block">Dẫn tới một Trang Thông Tin có sẵn</span>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2 rounded-xl hover:bg-[#24242b] cursor-pointer transition-colors">
+                <input type="radio" name="linkMode" value="missing" ${currentMode === 'missing' ? 'checked' : ''} onchange="updateSubItemLinkUI()" class="mt-1 accent-zinc-200" />
+                <div>
+                  <span class="font-semibold text-zinc-100 block">Dẫn tới Trang chưa tồn tại (Chờ tạo sau)</span>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-2.5 p-2 rounded-xl hover:bg-[#24242b] cursor-pointer transition-colors">
+                <input type="radio" name="linkMode" value="disabled" ${currentMode === 'disabled' ? 'checked' : ''} onchange="updateSubItemLinkUI()" class="mt-1 accent-zinc-200" />
+                <div>
+                  <span class="font-semibold text-zinc-100 block">Không liên kết (Vô hiệu hóa click)</span>
+                </div>
+              </label>
+            </div>
+
+            <div id="link-page-select-wrap" class="${currentMode === 'page' ? '' : 'hidden'} pt-1">
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Chọn trang Wiki đích:</label>
+              <select id="sub-target-page" class="w-full px-3 py-2 rounded-xl border border-[#363640] bg-[#121215] text-zinc-100 text-sm">
+                <option value="">-- Chọn một trang --</option>
+                ${allPages.map(p => `<option value="${p.id}" ${item?.targetPageId === p.id ? 'selected' : ''}>${escapeHTML(p.title)} (${escapeHTML(p.category || 'Trang')})</option>`).join('')}
+              </select>
+            </div>
+
+            <div id="link-missing-title-wrap" class="${currentMode === 'missing' ? '' : 'hidden'} pt-1">
+              <label class="block text-xs font-semibold text-zinc-300 mb-1">Tên trang dự kiến:</label>
+              <input id="sub-missing-title" type="text" value="${escapeAttr(item?.missingTitle || '')}" class="w-full px-3 py-2 rounded-xl border border-[#363640] bg-[#121215] text-zinc-100 text-sm" />
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-[#222228] text-zinc-300 border border-[#34343e]">Hủy</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-zinc-100 hover:bg-white text-zinc-950">
+              ${item ? 'Lưu thay đổi' : 'Thêm mục'}
+            </button>
+          </div>
+        </form>
+      `);
+    }
+
+    function updateSubItemLinkUI() {
+      const mode = document.querySelector('input[name="linkMode"]:checked')?.value;
+      const pageWrap = document.getElementById('link-page-select-wrap');
+      const missingWrap = document.getElementById('link-missing-title-wrap');
+      if (pageWrap) pageWrap.classList.toggle('hidden', mode !== 'page');
+      if (missingWrap) missingWrap.classList.toggle('hidden', mode !== 'missing');
+    }
+
+    function saveSubItemForm(e, boxId, itemId) {
+      e.preventDefault();
+      const box = wikiData.home.boxes.find(b => b.id === boxId);
+      if (!box) return;
+
+      const icon = document.getElementById('sub-icon').value.trim() || '👤';
+      const label = document.getElementById('sub-label').value.trim();
+      const sublabel = document.getElementById('sub-sublabel').value.trim();
+      const factionName = document.getElementById('sub-faction')?.value.trim() || '';
+      const image = document.getElementById('sub-image').value.trim();
+      const imageSize = parseInt(document.getElementById('sub-image-size')?.value, 10) || 48;
+      const imageFit = document.getElementById('sub-image-fit')?.value || 'cover';
+      const linkMode = document.querySelector('input[name="linkMode"]:checked')?.value || 'disabled';
+      const targetPageId = document.getElementById('sub-target-page')?.value || '';
+      const missingTitle = document.getElementById('sub-missing-title')?.value.trim() || label;
+
+      const payload = {
+        id: itemId || ('item_' + Date.now()),
+        icon,
+        label,
+        sublabel,
+        factionName,
+        image,
+        imageSize,
+        imageFit,
+        linkMode: (linkMode === 'page' && !targetPageId) ? 'missing' : linkMode,
+        targetPageId: linkMode === 'page' ? targetPageId : '',
+        missingTitle
+      };
+
+      if (itemId) {
+        const idx = box.items.findIndex(i => i.id === itemId);
+        if (idx !== -1) box.items[idx] = payload;
+      } else {
+        box.items.push(payload);
+      }
+
+      saveWikiData();
+      closeModal();
+      renderApp();
+      showToast(itemId ? 'Đã cập nhật mục nhỏ!' : 'Đã thêm mục nhỏ mới!', 'success');
+    }
+
+    function deleteSubItem(boxId, itemId) {
+      const box = wikiData.home.boxes.find(b => b.id === boxId);
+      if (!box) return;
+      const idx = box.items.findIndex(i => i.id === itemId);
+      if (idx === -1) return;
+
+      const [removedItem] = box.items.splice(idx, 1);
+      lastDeletedSubItem = {
+        boxId: box.id,
+        boxTitle: box.title,
+        item: JSON.parse(JSON.stringify(removedItem)),
+        index: idx
+      };
+
+      saveWikiData();
+      renderApp();
+      showToast(
+        `Đã xóa mục "${removedItem.label}".`,
+        'info',
+        { label: 'Hoàn tác', onClick: undoDeleteSubItem }
+      );
+    }
+
+    function undoDeleteSubItem() {
+      if (!lastDeletedSubItem) return;
+      const { boxId, item, index } = lastDeletedSubItem;
+      const box = wikiData.home.boxes.find(b => b.id === boxId) || wikiData.home.boxes[0];
+      if (!box) {
+        showToast('Không tìm thấy Box để khôi phục mục.', 'error');
+        return;
+      }
+
+      const safeIndex = Math.max(0, Math.min(index, box.items.length));
+      box.items.splice(safeIndex, 0, item);
+      lastDeletedSubItem = null;
+
+      saveWikiData();
+      renderApp();
+      showToast(`Đã khôi phục mục "${item.label}"!`, 'success');
+    }
+
+    function openCreatePageModal(prefillTitle = '') {
+      const boxes = wikiData.home.boxes;
+      openModal(`
+        <div class="px-6 py-4 border-b border-[#282830] flex items-center justify-between">
+          <h3 class="font-bold text-lg text-white">Tạo Trang Thông Tin Wiki Mới</h3>
+          <button type="button" onclick="closeModal()" class="text-zinc-400 hover:text-white text-xl">✕</button>
+        </div>
+        <form onsubmit="saveNewPageForm(event)" class="p-6 space-y-4 overflow-y-auto">
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Tên trang / Nhân vật *</label>
+            <input id="new-page-title" type="text" required value="${escapeAttr(prefillTitle)}" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm focus:border-zinc-400 outline-none" />
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Phân loại (Category)</label>
+              <input id="new-page-cat" type="text" value="Nhân Vật" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm focus:border-zinc-400 outline-none" />
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Danh hiệu phụ (Infobox)</label>
+              <input id="new-page-sub" type="text" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm focus:border-zinc-400 outline-none" />
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Đoạn mở đầu tóm tắt</label>
+            <textarea id="new-page-summary" rows="3" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm focus:border-zinc-400 outline-none"></textarea>
+          </div>
+
+          ${boxes.length > 0 ? `
+            <div class="p-3.5 rounded-xl bg-[#1b1b20] border border-[#2e2e36]">
+              <label class="block text-xs font-bold text-zinc-300 mb-1">
+                📌 Tự động ghim nút dẫn lên Trang chủ (Tùy chọn):
+              </label>
+              <select id="new-page-pin-box" class="w-full px-3 py-2 rounded-xl border border-[#363640] bg-[#121215] text-zinc-100 text-sm">
+                <option value="">-- Không ghim tự động --</option>
+                ${boxes.map(b => `<option value="${b.id}">Thêm vào Box: ${escapeHTML(b.icon)} ${escapeHTML(b.title)}</option>`).join('')}
+              </select>
+            </div>
+          ` : ''}
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-[#222228] text-zinc-300 border border-[#34343e]">Hủy</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-zinc-100 hover:bg-white text-zinc-950">+ Tạo & Mở Trang</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function saveNewPageForm(e) {
+      e.preventDefault();
+      const title = document.getElementById('new-page-title').value.trim();
+      const category = document.getElementById('new-page-cat').value.trim() || 'Hồ Sơ';
+      const subtitle = document.getElementById('new-page-sub').value.trim();
+      const summary = document.getElementById('new-page-summary').value.trim();
+      const pinBoxId = document.getElementById('new-page-pin-box')?.value || '';
+
+      const newId = 'page_' + Date.now();
+      wikiData.pages[newId] = {
+        id: newId,
+        title,
+        category,
+        summary,
+        infobox: {
+          subtitle,
+          images: [],
+          fields: [
+            { key: 'Tên gọi', value: title },
+            { key: 'Phân loại', value: category }
+          ]
+        },
+        blocks: [
+          {
+            id: 'blk_' + Date.now(),
+            type: 'section',
+            heading: 'Thông Tin Chi Tiết',
+            content: 'Nhấn nút "Chỉnh sửa trang" ở góc trên bên phải để bổ sung nội dung hoặc hình ảnh minh hoạ.'
+          }
+        ]
+      };
+
+      wikiData.home.boxes.forEach(box => {
+        box.items.forEach(item => {
+          if (
+            item.linkMode === 'missing' &&
+            (item.missingTitle?.toLowerCase() === title.toLowerCase() || item.label.toLowerCase() === title.toLowerCase())
+          ) {
+            item.linkMode = 'page';
+            item.targetPageId = newId;
+          }
+        });
+      });
+
+      if (pinBoxId) {
+        const targetBox = wikiData.home.boxes.find(b => b.id === pinBoxId);
+        if (targetBox) {
+          targetBox.items.push({
+            id: 'item_' + Date.now(),
+            label: title,
+            sublabel: subtitle || category,
+            icon: '📄',
+            image: '',
+            linkMode: 'page',
+            targetPageId: newId,
+            missingTitle: ''
+          });
+        }
+      }
+
+      saveWikiData();
+      closeModal();
+      navigateToPage(newId);
+      showToast(`Đã tạo trang "${title}" thành công!`, 'success');
+    }
+
+    function openEditPageMetaModal(pageId) {
+      const page = wikiData.pages[pageId];
+      if (!page) return;
+      openModal(`
+        <div class="px-6 py-4 border-b border-[#282830] flex items-center justify-between">
+          <h3 class="font-bold text-lg text-white">Chỉnh sửa Tiêu đề & Tóm tắt</h3>
+          <button type="button" onclick="closeModal()" class="text-zinc-400 hover:text-white text-xl">✕</button>
+        </div>
+        <form onsubmit="savePageMetaForm(event, '${pageId}')" class="p-6 space-y-4 overflow-y-auto">
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Tiêu đề trang *</label>
+            <input id="meta-title" type="text" required value="${escapeAttr(page.title)}" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm focus:border-zinc-400 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Danh mục phân loại</label>
+            <input id="meta-cat" type="text" value="${escapeAttr(page.category || '')}" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm focus:border-zinc-400 outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Đoạn tóm tắt mở đầu</label>
+            ${renderRichTextToolbar('meta-summary')}
+            <textarea id="meta-summary" rows="4" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm focus:border-zinc-400 outline-none">${escapeHTML(page.summary || '')}</textarea>
+          </div>
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-[#222228] text-zinc-300 border border-[#34343e]">Hủy</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-zinc-100 hover:bg-white text-zinc-950">Lưu thay đổi</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function savePageMetaForm(e, pageId) {
+      e.preventDefault();
+      const page = wikiData.pages[pageId];
+      if (!page) return;
+      page.title = document.getElementById('meta-title').value.trim() || page.title;
+      page.category = document.getElementById('meta-cat').value.trim();
+      page.summary = document.getElementById('meta-summary').value.trim();
+      saveWikiData();
+      closeModal();
+      renderApp();
+      showToast('Đã cập nhật thông tin đầu trang!', 'success');
+    }
+
+    let tempInfoboxImages = [];
+    let tempInfoboxFields = [];
+
+    function openInfoboxModal(pageId) {
+      const page = wikiData.pages[pageId];
+      if (!page) return;
+      tempInfoboxImages = JSON.parse(JSON.stringify(page.infobox?.images || []));
+      tempInfoboxFields = JSON.parse(JSON.stringify(page.infobox?.fields || []));
+      const allPages = Object.values(wikiData.pages);
+
+      openModal(`
+        <div class="px-6 py-4 border-b border-[#282830] flex items-center justify-between">
+          <h3 class="font-bold text-lg text-white">Chỉnh sửa Bảng Thông Tin (Infobox)</h3>
+          <button type="button" onclick="closeModal()" class="text-zinc-400 hover:text-white text-xl">✕</button>
+        </div>
+        <form onsubmit="saveInfoboxForm(event, '${pageId}')" class="p-6 space-y-5 overflow-y-auto">
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Danh hiệu / Phụ đề Infobox</label>
+            <input id="ib-subtitle" type="text" value="${escapeAttr(page.infobox?.subtitle || '')}" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm focus:border-zinc-400 outline-none" />
+          </div>
+
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between">
+              <label class="text-xs font-bold uppercase text-zinc-200">🖼️ Ảnh đại diện / Minh hoạ Infobox</label>
+              <button type="button" onclick="addTempInfoboxImage()" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#26262e] hover:bg-[#30303a] border border-[#383842] text-zinc-100">
+                + Thêm tab ảnh
+              </button>
+            </div>
+            <div id="ib-images-list" class="space-y-2.5"></div>
+          </div>
+
+          <div class="space-y-2.5 pt-3 border-t border-[#282830]">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <label class="text-xs font-bold uppercase text-zinc-200">📋 Các dòng thông số (Kéo thả sắp xếp • Hỗ trợ xuống dòng & [[...]])</label>
+                <p class="text-[11px] text-zinc-400">Nhập nhãn "Phe phái" để tự động khớp phe phái tồn tại; dùng [[Tên trang]] để liên kết trang khác.</p>
+              </div>
+              <div class="flex items-center gap-1.5">
+                ${allPages.length > 0 ? `
+                  <select id="ib-quick-link-page" onchange="insertInfoboxBracketLink(this)" class="text-xs px-2 py-1 rounded-lg bg-[#24242b] text-zinc-200 border border-[#383842]">
+                    <option value="">🔗 Chèn [[Trang]]...</option>
+                    ${allPages.map(p => `<option value="${escapeAttr(p.title)}">[[${escapeHTML(p.title)}]]</option>`).join('')}
+                  </select>
+                ` : ''}
+                <button type="button" onclick="addTempInfoboxField('Phe phái', '')" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-emerald-950/60 hover:bg-emerald-900/60 border border-emerald-700/50 text-emerald-300">
+                  + Phe phái
+                </button>
+                <button type="button" onclick="addTempInfoboxField()" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#26262e] hover:bg-[#30303a] border border-[#383842] text-zinc-100">
+                  + Thêm dòng
+                </button>
+              </div>
+            </div>
+            <div id="ib-fields-list" class="space-y-2"></div>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-3 border-t border-[#282830]">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-[#222228] text-zinc-300 border border-[#34343e]">Hủy</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-zinc-100 hover:bg-white text-zinc-950">Lưu Infobox</button>
+          </div>
+        </form>
+      `);
+      renderTempInfoboxLists();
+    }
+
+    let lastFocusedIbTextarea = null;
+
+    function insertInfoboxBracketLink(selectEl) {
+      const title = selectEl.value;
+      if (!title) return;
+      const snippet = `[[${title}]]`;
+      if (lastFocusedIbTextarea && document.body.contains(lastFocusedIbTextarea)) {
+        const ta = lastFocusedIbTextarea;
+        const start = ta.selectionStart ?? ta.value.length;
+        const end = ta.selectionEnd ?? ta.value.length;
+        ta.value = ta.value.substring(0, start) + snippet + ta.value.substring(end);
+        ta.dispatchEvent(new Event('input'));
+        ta.focus();
+      } else if (tempInfoboxFields.length > 0) {
+        const lastIdx = tempInfoboxFields.length - 1;
+        tempInfoboxFields[lastIdx].value = tempInfoboxFields[lastIdx].value
+          ? `${tempInfoboxFields[lastIdx].value} ${snippet}`
+          : snippet;
+        renderTempInfoboxLists();
+      }
+      selectEl.value = '';
+    }
+
+    function renderTempInfoboxLists() {
+      const imgList = document.getElementById('ib-images-list');
+      if (imgList) {
+        imgList.innerHTML = tempInfoboxImages.length === 0
+          ? `<p class="text-xs text-zinc-500 italic">Chưa có ảnh nào. Nhấn "+ Thêm tab ảnh" để thêm.</p>`
+          : tempInfoboxImages.map((img, idx) => {
+            const hVal = parseInt(img.height, 10) || 384;
+            const wVal = parseInt(img.widthPct, 10) || 100;
+            const fitVal = img.fit || 'cover';
+            return `
+            <div class="p-3 rounded-xl bg-[#1b1b20] border border-[#2e2e36] space-y-2.5">
+              <div class="flex items-center gap-2">
+                <input type="text" placeholder="Tên tab" value="${escapeAttr(img.label)}" onchange="tempInfoboxImages[${idx}].label = this.value" class="flex-1 px-2.5 py-1.5 rounded-lg border border-[#363640] bg-[#121215] text-zinc-100 text-xs" />
+                <button type="button" onclick="tempInfoboxImages.splice(${idx}, 1); renderTempInfoboxLists();" class="text-rose-400 hover:text-rose-300 text-xs font-bold px-2">✕</button>
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <input id="ib-img-url-${idx}" type="text" placeholder="Link ảnh hoặc tải lên" value="${escapeAttr(img.url)}" onchange="tempInfoboxImages[${idx}].url = this.value" class="flex-1 min-w-[150px] px-2.5 py-1.5 rounded-lg border border-[#363640] bg-[#121215] text-zinc-100 text-xs" />
+                <label class="px-2.5 py-1.5 rounded-lg bg-[#26262e] hover:bg-[#30303a] border border-[#383842] text-zinc-200 text-xs font-semibold cursor-pointer shrink-0">
+                  📁 Tải ảnh
+                  <input type="file" accept="image/*" onchange="handleTempInfoboxUpload(event, ${idx})" class="hidden" />
+                </label>
+                <button type="button" onclick="openImageCropperFromSource(tempInfoboxImages[${idx}].url, (cropped) => { tempInfoboxImages[${idx}].url = cropped; renderTempInfoboxLists(); })" class="px-2.5 py-1.5 rounded-lg bg-[#26262e] hover:bg-[#30303a] border border-[#383842] text-zinc-200 text-xs font-semibold shrink-0">
+                  ✂️ Cắt ảnh
+                </button>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1 text-[11px] text-zinc-400">
+                <div>
+                  <div class="flex justify-between mb-0.5">
+                    <span>Chiều cao tối đa:</span>
+                    <span id="ib-h-val-${idx}" class="text-zinc-200 font-bold">${hVal}px</span>
+                  </div>
+                  <input type="range" min="160" max="640" step="16" value="${hVal}" oninput="tempInfoboxImages[${idx}].height = parseInt(this.value,10); document.getElementById('ib-h-val-${idx}').textContent = this.value + 'px';" class="w-full accent-zinc-200 cursor-pointer" />
+                </div>
+                <div>
+                  <div class="flex justify-between mb-0.5">
+                    <span>Độ rộng khung:</span>
+                    <span id="ib-w-val-${idx}" class="text-zinc-200 font-bold">${wVal}%</span>
+                  </div>
+                  <input type="range" min="40" max="100" step="5" value="${wVal}" oninput="tempInfoboxImages[${idx}].widthPct = parseInt(this.value,10); document.getElementById('ib-w-val-${idx}').textContent = this.value + '%';" class="w-full accent-zinc-200 cursor-pointer" />
+                </div>
+                <div>
+                  <label class="block mb-0.5">Cách hiển thị:</label>
+                  <select onchange="tempInfoboxImages[${idx}].fit = this.value" class="w-full px-2 py-1 rounded-lg border border-[#363640] bg-[#121215] text-zinc-100 text-[11px]">
+                    <option value="cover" ${fitVal === 'cover' ? 'selected' : ''}>Lấp đầy khung (Cover)</option>
+                    <option value="contain" ${fitVal === 'contain' ? 'selected' : ''}>Giữ nguyên tỷ lệ (Contain)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          `;
+          }).join('');
+      }
+
+      const fieldList = document.getElementById('ib-fields-list');
+      if (fieldList) {
+        fieldList.innerHTML = tempInfoboxFields.length === 0
+          ? `<p class="text-xs text-zinc-500 italic">Chưa có dòng thông số nào.</p>`
+          : tempInfoboxFields.map((f, idx) => `
+            <div
+              draggable="true"
+              ondragstart="handleTempFieldDragStart(event, ${idx})"
+              ondragover="handleTempFieldDragOver(event, ${idx})"
+              ondragleave="handleTempFieldDragLeave(event)"
+              ondrop="handleTempFieldDrop(event, ${idx})"
+              ondragend="handleTempFieldDragEnd()"
+              id="temp-ib-field-${idx}"
+              class="flex items-start gap-2 p-2 rounded-xl bg-[#18181d] border border-[#2c2c35] transition-colors"
+            >
+              <span title="Kéo để sắp xếp lại dòng" class="cursor-grab active:cursor-grabbing px-1.5 py-1.5 rounded-lg bg-[#24242b] border border-[#363640] text-zinc-400 hover:text-white text-xs select-none shrink-0 mt-0.5">⋮⋮</span>
+              <textarea rows="1" placeholder="Nhãn (VD: Phe phái)" onfocus="lastFocusedIbTextarea = this" onkeydown="autoResizeInfoboxTextarea(this)" oninput="autoResizeInfoboxTextarea(this); tempInfoboxFields[${idx}].key = this.value" class="w-2/5 px-2.5 py-1.5 rounded-lg border border-[#34343e] bg-[#1e1e24] text-zinc-200 text-xs font-semibold leading-snug resize-none overflow-hidden">${escapeHTML(f.key)}</textarea>
+              <textarea rows="1" placeholder="Giá trị (Hỗ trợ xuống dòng & [[Trang]])" onfocus="lastFocusedIbTextarea = this" onkeydown="autoResizeInfoboxTextarea(this)" oninput="autoResizeInfoboxTextarea(this); tempInfoboxFields[${idx}].value = this.value" class="flex-1 px-2.5 py-1.5 rounded-lg border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-xs leading-snug resize-none overflow-hidden">${escapeHTML(f.value)}</textarea>
+              <button type="button" onclick="tempInfoboxFields.splice(${idx}, 1); renderTempInfoboxLists();" class="text-rose-400 hover:text-rose-300 text-xs font-bold px-1.5 py-1.5 shrink-0">✕</button>
+            </div>
+          `).join('');
+        fieldList.querySelectorAll('textarea').forEach(ta => autoResizeInfoboxTextarea(ta));
+      }
+    }
+
+    function autoResizeInfoboxTextarea(el) {
+      if (!el) return;
+      el.style.height = 'auto';
+      el.style.height = Math.max(32, el.scrollHeight) + 'px';
+    }
+
+    let draggedTempFieldIdx = null;
+
+    function handleTempFieldDragStart(e, idx) {
+      draggedTempFieldIdx = idx;
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', String(idx));
+    }
+
+    function handleTempFieldDragOver(e, idx) {
+      e.preventDefault();
+      if (draggedTempFieldIdx !== null && draggedTempFieldIdx !== idx) {
+        const el = document.getElementById(`temp-ib-field-${idx}`);
+        if (el) el.classList.add('infobox-drag-over');
+      }
+    }
+
+    function handleTempFieldDragLeave(e) {
+      e.currentTarget.classList.remove('infobox-drag-over');
+    }
+
+    function handleTempFieldDrop(e, targetIdx) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('infobox-drag-over');
+      if (draggedTempFieldIdx === null || draggedTempFieldIdx === targetIdx) return;
+      const [moved] = tempInfoboxFields.splice(draggedTempFieldIdx, 1);
+      tempInfoboxFields.splice(targetIdx, 0, moved);
+      draggedTempFieldIdx = null;
+      renderTempInfoboxLists();
+    }
+
+    function handleTempFieldDragEnd() {
+      draggedTempFieldIdx = null;
+      document.querySelectorAll('.infobox-drag-over').forEach(el => el.classList.remove('infobox-drag-over'));
+    }
+
+    let draggedPageIbField = null;
+
+    function handlePageInfoboxFieldDragStart(e, pageId, index) {
+      draggedPageIbField = { pageId, index };
+      e.dataTransfer.effectAllowed = 'move';
+      e.dataTransfer.setData('text/plain', String(index));
+    }
+
+    function handlePageInfoboxFieldDragOver(e, index) {
+      e.preventDefault();
+      if (draggedPageIbField && draggedPageIbField.index !== index) {
+        const el = document.getElementById(`page-ib-row-${index}`);
+        if (el) el.classList.add('infobox-drag-over');
+      }
+    }
+
+    function handlePageInfoboxFieldDragLeave(e) {
+      e.currentTarget.classList.remove('infobox-drag-over');
+    }
+
+    function handlePageInfoboxFieldDrop(e, pageId, targetIndex) {
+      e.preventDefault();
+      e.currentTarget.classList.remove('infobox-drag-over');
+      if (!draggedPageIbField || draggedPageIbField.pageId !== pageId) return;
+      const fromIdx = draggedPageIbField.index;
+      if (fromIdx === targetIndex) return;
+      const page = wikiData.pages[pageId];
+      if (!page || !page.infobox || !Array.isArray(page.infobox.fields)) return;
+      const [moved] = page.infobox.fields.splice(fromIdx, 1);
+      page.infobox.fields.splice(targetIndex, 0, moved);
+      draggedPageIbField = null;
+      saveWikiData();
+      renderApp();
+    }
+
+    function handlePageInfoboxFieldDragEnd() {
+      draggedPageIbField = null;
+      document.querySelectorAll('.infobox-drag-over').forEach(el => el.classList.remove('infobox-drag-over'));
+    }
+
+    function addTempInfoboxImage() {
+      tempInfoboxImages.push({
+        label: `Minh hoạ ${tempInfoboxImages.length + 1}`,
+        url: '',
+        height: 384,
+        widthPct: 100,
+        fit: 'cover'
+      });
+      renderTempInfoboxLists();
+    }
+
+    function addTempInfoboxField(defaultKey = '', defaultValue = '') {
+      tempInfoboxFields.push({ key: defaultKey, value: defaultValue });
+      renderTempInfoboxLists();
+    }
+
+    function handleTempInfoboxUpload(event, idx) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      compressImageFile(file, 700, (dataUrl) => {
+        tempInfoboxImages[idx].url = dataUrl;
+        renderTempInfoboxLists();
+        showToast('Đã tải ảnh minh hoạ lên!', 'success');
+      });
+    }
+
+    function saveInfoboxForm(e, pageId) {
+      e.preventDefault();
+      const page = wikiData.pages[pageId];
+      if (!page) return;
+      page.infobox = {
+        subtitle: document.getElementById('ib-subtitle').value.trim(),
+        images: tempInfoboxImages.filter(img => img.url && img.url.trim() !== ''),
+        fields: tempInfoboxFields.filter(f => f.key.trim() !== '' || f.value.trim() !== '')
+      };
+      activeInfoboxImageIndex = 0;
+      saveWikiData();
+      closeModal();
+      renderApp();
+      showToast('Đã cập nhật Infobox!', 'success');
+    }
+
+    let tempGalleryImages = [];
+
+    function openBlockModal(pageId, blockType, blockId = null) {
+      const page = wikiData.pages[pageId];
+      if (!page) return;
+      const block = blockId ? page.blocks.find(b => b.id === blockId) : null;
+
+      if (blockType === 'quote') {
+        openModal(`
+          <div class="px-6 py-4 border-b border-[#282830] flex items-center justify-between">
+            <h3 class="font-bold text-lg text-white">${block ? 'Sửa Trích Dẫn' : 'Thêm Trích Dẫn / Câu Nói'}</h3>
+            <button type="button" onclick="closeModal()" class="text-zinc-400 hover:text-white text-xl">✕</button>
+          </div>
+          <form onsubmit="saveBlockForm(event, '${pageId}', 'quote', '${blockId || ''}')" class="p-6 space-y-4">
+            <div>
+              <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Nội dung câu nói / trích dẫn *</label>
+              <textarea id="blk-quote-text" rows="3" required class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm focus:border-zinc-400 outline-none">${escapeHTML(block?.quoteText || '')}</textarea>
+            </div>
+            <div>
+              <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Nguồn / Người nói</label>
+              <input id="blk-quote-author" type="text" value="${escapeAttr(block?.quoteAuthor || '')}" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm focus:border-zinc-400 outline-none" />
+            </div>
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-[#222228] text-zinc-300 border border-[#34343e]">Hủy</button>
+              <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-zinc-100 hover:bg-white text-zinc-950">Lưu trích dẫn</button>
+            </div>
+          </form>
+        `);
+        return;
+      }
+
+      if (blockType === 'gallery') {
+        tempGalleryImages = JSON.parse(JSON.stringify(block?.images || [{ url: '', caption: '' }]));
+        openModal(`
+          <div class="px-6 py-4 border-b border-[#282830] flex items-center justify-between">
+            <h3 class="font-bold text-lg text-white">${block ? 'Sửa Thư Viện Minh Hoạ' : 'Thêm Hình Ảnh & Minh Hoạ'}</h3>
+            <button type="button" onclick="closeModal()" class="text-zinc-400 hover:text-white text-xl">✕</button>
+          </div>
+          <form onsubmit="saveBlockForm(event, '${pageId}', 'gallery', '${blockId || ''}')" class="p-6 space-y-4 overflow-y-auto">
+            <div>
+              <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Tiêu đề mục hình ảnh</label>
+              <input id="blk-gal-heading" type="text" value="${escapeAttr(block?.heading || 'Tư Liệu Hình Ảnh & Minh Hoạ')}" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm focus:border-zinc-400 outline-none" />
+            </div>
+
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-bold uppercase text-zinc-200">Danh sách ảnh minh hoạ</span>
+                <button type="button" onclick="tempGalleryImages.push({url:'', caption:''}); renderTempGalleryList();" class="text-xs font-semibold px-2.5 py-1 rounded-lg bg-[#26262e] hover:bg-[#30303a] border border-[#383842] text-zinc-100">
+                  + Thêm khung ảnh
+                </button>
+              </div>
+              <div id="temp-gallery-list" class="space-y-3"></div>
+            </div>
+
+            <div class="flex justify-end gap-2 pt-2">
+              <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-[#222228] text-zinc-300 border border-[#34343e]">Hủy</button>
+              <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-zinc-100 hover:bg-white text-zinc-950">Lưu hình ảnh</button>
+            </div>
+          </form>
+        `);
+        renderTempGalleryList();
+        return;
+      }
+
+      const otherPages = Object.values(wikiData.pages).filter(p => p.id !== pageId);
+      openModal(`
+        <div class="px-6 py-4 border-b border-[#282830] flex items-center justify-between">
+          <h3 class="font-bold text-lg text-white">${block ? 'Chỉnh sửa Mục Nội Dung' : 'Thêm Mục Nội Dung Mới'}</h3>
+          <button type="button" onclick="closeModal()" class="text-zinc-400 hover:text-white text-xl">✕</button>
+        </div>
+        <form onsubmit="saveBlockForm(event, '${pageId}', 'section', '${blockId || ''}')" class="p-6 space-y-4 overflow-y-auto">
+          <div>
+            <label class="block text-xs font-bold uppercase text-zinc-400 mb-1">Tiêu đề mục (Sẽ hiện trong Mục lục) *</label>
+            <input id="blk-sec-heading" type="text" required value="${escapeAttr(block?.heading || '')}" class="w-full px-3.5 py-2 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm focus:border-zinc-400 outline-none" />
+          </div>
+
+          <div>
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1">
+              <label class="text-xs font-bold uppercase text-zinc-400">Nội dung chi tiết *</label>
+              ${otherPages.length > 0 ? `
+                <select onchange="insertQuickWikiLink(this)" class="text-xs px-2.5 py-1 rounded-lg bg-[#24242b] text-zinc-200 font-semibold border border-[#383842]">
+                  <option value="">🔗 Chèn liên kết trang khác...</option>
+                  ${otherPages.map(p => `<option value="${escapeAttr(p.title)}">[[${escapeHTML(p.title)}]]</option>`).join('')}
+                </select>
+              ` : ''}
+            </div>
+            ${renderRichTextToolbar('blk-sec-content')}
+            <textarea id="blk-sec-content" rows="6" required class="w-full px-3.5 py-2.5 rounded-xl border border-[#34343e] bg-[#1e1e24] text-zinc-100 text-sm leading-relaxed focus:border-zinc-400 outline-none">${escapeHTML(block?.content || '')}</textarea>
+          </div>
+
+          <div class="flex justify-end gap-2 pt-2">
+            <button type="button" onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm font-medium bg-[#222228] text-zinc-300 border border-[#34343e]">Hủy</button>
+            <button type="submit" class="px-5 py-2 rounded-xl text-sm font-semibold bg-zinc-100 hover:bg-white text-zinc-950">Lưu nội dung</button>
+          </div>
+        </form>
+      `);
+    }
+
+    function insertQuickWikiLink(selectEl) {
+      const title = selectEl.value;
+      if (!title) return;
+      const textarea = document.getElementById('blk-sec-content');
+      if (textarea) {
+        const snippet = `[[${title}]]`;
+        const start = textarea.selectionStart;
+        const end = textarea.selectionEnd;
+        textarea.value = textarea.value.substring(0, start) + snippet + textarea.value.substring(end);
+        textarea.focus();
+      }
+      selectEl.value = '';
+    }
+
+    function renderTempGalleryList() {
+      const list = document.getElementById('temp-gallery-list');
+      if (!list) return;
+      list.innerHTML = tempGalleryImages.map((img, idx) => `
+        <div class="p-3 rounded-xl bg-[#1b1b20] border border-[#2e2e36] space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-zinc-400">Hình ảnh #${idx + 1}</span>
+            ${tempGalleryImages.length > 1 ? `<button type="button" onclick="tempGalleryImages.splice(${idx}, 1); renderTempGalleryList();" class="text-rose-400 text-xs font-bold">✕ Xóa</button>` : ''}
+          </div>
+          <div class="flex gap-2">
+            <input type="text" placeholder="Dán URL ảnh hoặc tải ảnh từ thiết bị..." value="${escapeAttr(img.url)}" onchange="tempGalleryImages[${idx}].url = this.value" class="flex-1 px-2.5 py-1.5 rounded-lg border border-[#363640] bg-[#121215] text-zinc-100 text-xs" />
+            <label class="px-2.5 py-1.5 rounded-lg bg-[#26262e] hover:bg-[#30303a] border border-[#383842] text-zinc-200 text-xs font-semibold cursor-pointer shrink-0">
+              📁 Tải ảnh
+              <input type="file" accept="image/*" onchange="handleTempGalleryUpload(event, ${idx})" class="hidden" />
+            </label>
+          </div>
+          <input type="text" placeholder="Chú thích minh hoạ..." value="${escapeAttr(img.caption)}" onchange="tempGalleryImages[${idx}].caption = this.value" class="w-full px-2.5 py-1.5 rounded-lg border border-[#363640] bg-[#121215] text-zinc-100 text-xs" />
+        </div>
+      `).join('');
+    }
+
+    function handleTempGalleryUpload(event, idx) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      compressImageFile(file, 900, (dataUrl) => {
+        tempGalleryImages[idx].url = dataUrl;
+        renderTempGalleryList();
+        showToast('Đã tải ảnh minh hoạ lên!', 'success');
+      });
+    }
+
+    function saveBlockForm(e, pageId, blockType, blockId) {
+      e.preventDefault();
+      const page = wikiData.pages[pageId];
+      if (!page) return;
+
+      const newBlock = { id: blockId || ('blk_' + Date.now()), type: blockType };
+
+      if (blockType === 'quote') {
+        newBlock.quoteText = document.getElementById('blk-quote-text').value.trim();
+        newBlock.quoteAuthor = document.getElementById('blk-quote-author').value.trim();
+      } else if (blockType === 'gallery') {
+        newBlock.heading = document.getElementById('blk-gal-heading').value.trim() || 'Tư Liệu Hình Ảnh';
+        newBlock.images = tempGalleryImages.filter(img => img.url && img.url.trim() !== '');
+      } else {
+        newBlock.heading = document.getElementById('blk-sec-heading').value.trim();
+        newBlock.content = document.getElementById('blk-sec-content').value.trim();
+      }
+
+      if (blockId) {
+        const idx = page.blocks.findIndex(b => b.id === blockId);
+        if (idx !== -1) page.blocks[idx] = newBlock;
+      } else {
+        page.blocks.push(newBlock);
+      }
+
+      saveWikiData();
+      closeModal();
+      renderApp();
+      showToast('Đã lưu nội dung bài viết!', 'success');
+    }
+
+    function compressImageFile(file, maxWidth, callback) {
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        const img = new Image();
+        img.onload = function() {
+          const canvas = document.createElement('canvas');
+          let width = img.width;
+          let height = img.height;
+          if (width > maxWidth) {
+            height = Math.round((height * maxWidth) / width);
+            width = maxWidth;
+          }
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.82);
+          callback(compressedDataUrl);
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function handleLocalImageUpload(event, targetInputId, maxWidth = 400) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      compressImageFile(file, maxWidth, (dataUrl) => {
+        const input = document.getElementById(targetInputId);
+        if (input) input.value = dataUrl;
+        showToast('Đã tải ảnh lên thành công!', 'success');
+      });
+    }
+
+    function handleSearchInput(query) {
+      const dropdown = document.getElementById('search-results-dropdown');
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        dropdown.classList.add('hidden');
+        return;
+      }
+
+      const matches = Object.values(wikiData.pages).filter(page => {
+        const inTitle = page.title.toLowerCase().includes(q);
+        const inCat = (page.category || '').toLowerCase().includes(q);
+        const inSum = (page.summary || '').toLowerCase().includes(q);
+        const inBlocks = (page.blocks || []).some(b =>
+          (b.heading || '').toLowerCase().includes(q) || (b.content || '').toLowerCase().includes(q)
+        );
+        return inTitle || inCat || inSum || inBlocks;
+      });
+
+      if (matches.length === 0) {
+        dropdown.innerHTML = `
+          <div class="p-4 text-center text-xs text-zinc-400">
+            <p>Không tìm thấy hồ sơ nào khớp với "<strong class="text-zinc-200">${escapeHTML(query)}</strong>"</p>
+            <button type="button" onclick="document.getElementById('search-results-dropdown').classList.add('hidden'); openCreatePageModal('${escapeAttr(query.trim())}')" class="mt-2.5 px-3 py-1.5 rounded-lg bg-zinc-100 text-zinc-950 font-semibold">
+              + Tạo trang "${escapeHTML(query.trim())}"
+            </button>
+          </div>
+        `;
+      } else {
+        dropdown.innerHTML = matches.map(p => `
+          <button
+            type="button"
+            onclick="document.getElementById('search-results-dropdown').classList.add('hidden'); document.getElementById('global-search-input').value=''; navigateToPage('${p.id}')"
+            class="w-full px-4 py-3 text-left hover:bg-[#222228] border-b last:border-b-0 border-[#26262e] flex items-center justify-between gap-2 transition-colors"
+          >
+            <div class="min-w-0">
+              <p class="font-bold text-sm text-zinc-100 truncate">${escapeHTML(p.title)}</p>
+              <p class="text-xs text-zinc-400 truncate">${escapeHTML(p.summary || p.category || '')}</p>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-[#26262e] border border-[#383842] text-zinc-300 shrink-0">
+              ${escapeHTML(p.category || 'Trang')}
+            </span>
+          </button>
+        `).join('');
+      }
+      dropdown.classList.remove('hidden');
+    }
+
+    function toggleHeaderMenu() {
+      document.getElementById('header-dropdown-menu').classList.toggle('hidden');
+    }
+
+    function exportWikiJSON() {
+      const dataStr = JSON.stringify(wikiData, null, 2);
+      const blob = new Blob([dataStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      const slug = (wikiData.home.title || 'wiki').toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      a.href = url;
+      a.download = `${slug}-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast('Đã tải xuống file sao lưu JSON!', 'success');
+    }
+
+    function importWikiJSON(event) {
+      const file = event.target.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (parsed && parsed.home && parsed.pages) {
+            if (!parsed.settings) parsed.settings = { keywordIcons: [], keywordColors: [] };
+            wikiData = parsed;
+            saveWikiData();
+            navigateHome();
+            showToast('Đã khôi phục dữ liệu Wiki thành công!', 'success');
+          } else {
+            showToast('File JSON không đúng định dạng Wiki.', 'error');
+          }
+        } catch (err) {
+          showToast('Lỗi đọc file JSON!', 'error');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function confirmResetDemo() {
+      openConfirmModal(
+        'Làm trống toàn bộ dữ liệu?',
+        'Thao tác này sẽ xóa sạch toàn bộ trang, danh mục và cài đặt hiện tại để bắt đầu lại từ đầu.',
+        () => {
+          wikiData = JSON.parse(JSON.stringify(DEFAULT_WIKI_DATA));
+          saveWikiData();
+          navigateHome();
+          showToast('Đã làm trống toàn bộ dữ liệu!', 'info');
+        }
+      );
+    }
+
+    function openLightbox(url, caption) {
+      const overlay = document.getElementById('lightbox-overlay');
+      const img = document.getElementById('lightbox-img');
+      const cap = document.getElementById('lightbox-caption');
+      if (!overlay || !img || !cap) return;
+      img.src = url;
+      cap.textContent = caption || '';
+      overlay.classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      const overlay = document.getElementById('lightbox-overlay');
+      if (overlay) overlay.classList.add('hidden');
+    }
+
+    function showToast(message, type = 'info', action = null) {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = {
+        success: 'bg-zinc-100 text-zinc-950 border border-white',
+        error: 'bg-rose-950 text-rose-200 border border-rose-800',
+        info: 'bg-[#1c1c22] text-zinc-100 border border-[#383842]'
+      };
+      toast.className = `pointer-events-auto px-4 py-2.5 rounded-xl shadow-2xl text-xs sm:text-sm font-medium animate-fade-in flex items-center gap-3 ${colors[type] || colors.info}`;
+
+      const textSpan = document.createElement('span');
+      textSpan.textContent = message;
+      toast.appendChild(textSpan);
+
+      if (action && typeof action.onClick === 'function') {
+        const actionBtn = document.createElement('button');
+        actionBtn.type = 'button';
+        actionBtn.textContent = action.label || 'Hoàn tác';
+        actionBtn.className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-zinc-100 hover:bg-white text-zinc-950 shrink-0 transition-colors cursor-pointer';
+        actionBtn.onclick = (e) => {
+          e.stopPropagation();
+          action.onClick();
+          toast.remove();
+        };
+        toast.appendChild(actionBtn);
+      }
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => toast.remove(), 260);
+      }, action ? 4500 : 2800);
+    }
+
+    function escapeHTML(str) {
+      if (str === null || str === undefined) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function escapeAttr(str) {
+      return escapeHTML(str).replace(/\n/g, ' ');
+    }
+
+    document.addEventListener('click', (e) => {
+      const searchDropdown = document.getElementById('search-results-dropdown');
+      const searchInput = document.getElementById('global-search-input');
+      if (searchDropdown && !searchDropdown.contains(e.target) && e.target !== searchInput) {
+        searchDropdown.classList.add('hidden');
+      }
+
+      const headerMenu = document.getElementById('header-dropdown-menu');
+      if (headerMenu && !headerMenu.parentElement.contains(e.target)) {
+        headerMenu.classList.add('hidden');
+      }
+    });
+
+    window.addEventListener('resize', handleViewportRatioChange);
+    window.addEventListener('DOMContentLoaded', () => {
+      isCompactViewportRatio = checkCompactViewportRatio();
+      initCropperEvents();
+      renderApp();
+    });
+  </script>
+</body>
+</html>
